@@ -5,9 +5,9 @@ Status: Awaiting owner approval
 
 ## 1. Intent and why
 
-A private guitar teacher app for the household. It's built first and foremost for the owner's teenage daughter, who is starting from zero: she has never played, and she doesn't own a guitar yet. Her favorite musician is Zach Bryan, and her goal is to play his songs. Other people in the household can have their own profiles, at any skill level.
+A private guitar teacher app for the household. It's built first and foremost for the owner's teenage daughter, who is starting from zero: she has never played, and she doesn't own a guitar yet. Her favorite musician is Zach Bryan, and her goal is to play his songs. Other people in the household can have their own profiles. Everyone who will use it is starting as a beginner.
 
-The app *is* the teacher. It does not connect students to a human instructor. It takes each learner from wherever they start to playing songs they love, and on to advanced playing. As they master each skill, it moves them on naturally. It should keep her coming back because she wants to, not because she's told to.
+The app *is* the teacher. It does not connect students to a human instructor. It takes each learner from their first time holding a guitar to playing songs they love, and on to advanced playing. As they master each skill, it moves them on naturally. It should keep her coming back because she wants to, not because she's told to.
 
 **What success looks like:** she sits down and plays a Zach Bryan song she loves from start to finish, and she keeps practicing over months.
 
@@ -19,7 +19,7 @@ These came from the owner and are fixed:
 
 - **The app is the teacher.** It's for self-guided learning, with no human instructor in the loop.
 - **Built around their daughter.** She's a teenage beginner and a Zach Bryan fan.
-- **Multiple users.** Different people can each have their own profile and progress.
+- **Multiple users.** Different people can each have their own profile and progress. Everyone who will use it starts as a beginner.
 - **Free.** No paywall, subscriptions or premium tiers.
 - **Private, at home only.** It is not published to any app store and not available to the public.
 - **Spotify Premium integration is required.** The household has Spotify Premium.
@@ -119,7 +119,7 @@ For song breakdowns, the owner was offered AI drafts, hand entry and MP3 analysi
   Each person's progress on a song is their own.
 - **A parent profile** manages household settings: the AI key, the backup folder, and adding or removing people. Learners can't change these.
 - **An optional PIN per profile**, off by default, for anyone who wants their progress kept private.
-- **A placement check for new people.** Someone who has played before runs a short check ("play these chords, this strum"). Skills they pass start out marked as solid or mastered, so they begin at the right place. A total beginner skips it.
+- **Everyone starts at the beginning.** There's no placement check, because every expected user is a beginner. It could be added later if an experienced player joins.
 
 ### 6.2 Learning path: a skill map that follows mastery
 
@@ -293,7 +293,7 @@ Each stage can be used as soon as it's finished. This order is the builder's cal
 
 1. **Stage 1, Her first months:**
    - setup and the desktop icon
-   - profiles, the parent profile, the placement check and backup
+   - profiles, the parent profile and backup
    - tuner, metronome and chord library
    - Levels 0 and 1 of the skill map, with their lessons and all their media: diagrams, animations, illustrations and narrated lessons
    - listening feedback (notes, expected-chord checks and strum timing)
@@ -350,7 +350,6 @@ These are proposals the owner can overturn:
 
 - **A shared song library** with progress kept per person.
 - **A parent profile** controls household settings. **PINs** are optional and off by default.
-- **A placement check** for new people who've played before, built in Stage 1.
 - **Mastery levels, criteria and spaced review** as described in section 6.2. The exact thresholds are tuned with real playing.
 - **Nothing is locked.** The app recommends, but never blocks.
 - **Code-drawn diagrams and animations** for anything a learner copies. AI-generated images are for decoration only.
@@ -376,6 +375,6 @@ These are proposals the owner can overturn:
 ## 12. Questions put to the owner
 
 - **Windows or Mac?** Windows (answered).
-- **Who else will use it?** Not answered. **Default:** the placement check is built in Stage 1 so anyone can start at the right level. The advanced levels stay in later stages unless the owner says an experienced player will use it early.
+- **Who else will use it?** Everyone who might use it is starting as a beginner (answered). So there's no placement check, and the advanced levels stay in later stages.
 - **Is there a date to aim for**, such as the day her guitar arrives? Not answered. **Default:** no deadline, and the build follows the stages in section 8. If a date comes up, Stage 1 gets trimmed to tuning, first chords, chord-switching drills and one song.
 - **Which Spotify accounts will people sign in with?** Not answered. **Default:** each person can sign in with their own Premium account (a Family plan member counts), up to Spotify's limit of 5. Whoever registers the Spotify developer app also needs Premium.
