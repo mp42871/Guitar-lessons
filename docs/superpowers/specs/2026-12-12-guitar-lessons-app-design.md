@@ -27,6 +27,7 @@ These came from the owner and are fixed:
 - **All three ways of getting a song breakdown are offered** (section 6.5): AI draft, typed in by hand, and analysis of an MP3 file.
 - **Progress follows mastery.** The app moves a learner on naturally as they master each skill.
 - **Lessons include images, diagrams, videos, animations and illustrations made by the builder** (Claude) as part of building the app.
+- **A realistic 3D hand, placed by code, shows where the fingers go** (section 6.3). The owner approved this after a throwaway G-chord test.
 - **Claude skills are used** during development to help with building and quality (section 9).
 - **Lyrics are not needed.** The owner is fine with leaving them out.
 - **Mainly used on a desktop computer running Windows.**
@@ -39,7 +40,7 @@ These came from the owner and are fixed:
 - Take a complete beginner to playing real songs she chose, then onward to intermediate and advanced skills.
 - Move each learner forward automatically as they master skills, and bring back skills that are getting rusty.
 - Listen through the microphone and tell the learner whether they got it right.
-- Teach with clear, accurate visuals: diagrams, animations, illustrations and narrated video-style lessons.
+- Teach with clear, accurate visuals: diagrams, a realistic 3D hand, animations, illustrations and narrated video-style lessons.
 - Let a learner pick any song on Spotify and get a usable breakdown: capo, chords, strumming pattern, and parts (intro, verse, chorus, bridge).
 - Include the practice tools and motivation features that paid apps have.
 - Support several household members, each with their own progress.
@@ -98,6 +99,7 @@ For song breakdowns, the owner was offered AI drafts, hand entry and MP3 analysi
 ### Copyright
 - No copyrighted songs, tabs or lyrics are bundled with the app.
 - MP3s are files the family owns, stored only on that computer.
+- Free open-source parts, such as the 3D hand model and three.js (both MIT license), ship with their license notices.
 
 ## 6. What the app does
 
@@ -179,7 +181,15 @@ The builder (Claude) creates all lesson media while building the app. It ships w
   - tab
   - strumming notation and rhythm grids
 
-  They scale cleanly and mirror automatically in left-handed mode.
+  They scale cleanly and mirror automatically in left-handed mode. Finger markers are always solid and labeled with the finger's name or number, never faded. The first sample lesson showed that faded, unlabeled markers are easy to miss.
+- **A realistic 3D hand on a 3D guitar neck**, so she sees exactly how a real hand makes each chord. A throwaway test of the G chord proved the approach and the owner approved it ([3D hand G chord test](https://claude.ai/artifact/5SQehJAntwTQeAYQYtTuWF)).
+  - **The hand is a free, open-source 3D hand model** (the WebXR generic hand, MIT license), shown with the three.js 3D library.
+  - **Code places the fingers.** A solver bends each joint until every fingertip sits on its string, just behind the right fret. It keeps the fingers arched over the other strings, the thumb behind the neck, and no finger passing through the neck or another finger. In the test, every fingertip landed within 1 mm of its target.
+  - **Any chord, no drawing.** The solver reads the chord's diagram data, so every chord in the app gets its own 3D hand automatically.
+  - **Poses are worked out when the lesson is built** and stored with it, so lessons open instantly and tests can check every chord (section 9).
+  - **She can watch and explore.** The fingers move into place one at a time, in step with the narration, and the strings shake when they sound. There are four camera angles: a 3/4 view, front (like a lesson video), "your view" (looking down at the neck as a player does) and a close-up. She can also drag to turn the guitar any way, for example to see the thumb behind the neck.
+  - **Each profile picks a skin tone** for the hand. Left-handed mode uses the matching right-hand model.
+  - **Limits:** it looks like a clean, high-quality 3D illustration, not a photo. There's no skin texture, and the nails are simple shapes. A more detailed hand model could replace it later without changing the posing code. If the computer can't show 3D graphics, the 2D diagram appears instead.
 - **Animations**, also drawn by code and timed to the app's audio:
   - fingers moving into place on the fretboard
   - the path each finger takes in a chord change
@@ -241,7 +251,7 @@ Chords or notes scroll toward a "now" line in time with a backing track or an MP
 ### 6.7 Practice tools
 - **Tuner:** standard tuning, and it knows when a capo is on.
 - **Metronome** with adjustable tempo, beats per bar and accented first beats.
-- **Chord library:** diagrams and animations for each chord, a sound sample, and beginner alternatives.
+- **Chord library:** a diagram, the 3D hand and an animation for each chord, plus a sound sample and beginner alternatives.
 - **Chord-switching trainer:** pick two chords and count clean changes in a minute, with listening feedback.
 - **Strumming trainer:** shows a pattern with animated arrows, plays it at a set tempo and scores her timing.
 - **Backing tracks:** the app plays any chord progression at any tempo using sampled guitar sounds.
@@ -256,7 +266,7 @@ Chords or notes scroll toward a "now" line in time with a backing track or an MP
 - Reminders as desktop notifications while the app is open. Anything beyond that is out of scope.
 
 ### 6.9 Settings
-- Per profile: name and picture, left-handed mode (mirrors all diagrams, animations and illustrations), daily goal, optional PIN, and Spotify sign-in and sign-out.
+- Per profile: name and picture, left-handed mode (mirrors all diagrams, animations and illustrations, and switches the 3D hand to a right hand), the 3D hand's skin tone, daily goal, optional PIN, and Spotify sign-in and sign-out.
 - Household (parent profile only): the AI key, the AI spending total, the backup folder, managing profiles, and microphone choice and latency calibration.
 
 ### 6.10 Backup
@@ -274,6 +284,8 @@ These are the builder-level calls made so far. The builder may refine them.
   - the microphone and audio analysis (Web Audio API and AudioWorklet)
   - sampled guitar sound
   - the diagrams, animations and narrated lessons (SVG and JavaScript animation, timed to the audio clock)
+  - the 3D hand and guitar (three.js and WebGL). The library and hand model ship with the app, so the 3D hand works offline.
+- **Hand-pose solver:** a self-contained, fully tested module. It takes a chord's diagram data and gives back the joint angles of a natural, collision-free pose. It runs when lessons are built, and the results are stored with the lessons.
 - **Server:** Python, because the best free music-analysis tools are in Python. It handles:
   - saved data and profiles
   - the MP3 analysis jobs
@@ -295,7 +307,7 @@ Each stage can be used as soon as it's finished. This order is the builder's cal
    - setup and the desktop icon
    - profiles, the parent profile and backup
    - tuner, metronome and chord library
-   - Levels 0 and 1 of the skill map, with their lessons and all their media: diagrams, animations, illustrations and narrated lessons
+   - Levels 0 and 1 of the skill map, with their lessons and all their media: diagrams, the 3D hand for every chord in those levels, animations, illustrations and narrated lessons
    - listening feedback (notes, expected-chord checks and strum timing)
    - the mastery engine: mastery levels, automatic tempo increases, the daily session and spaced review
    - the chord-switching and strumming trainers
@@ -319,7 +331,7 @@ The owner asked for Claude skills to be used where they help with building and q
 - **writing-plans** turns this design into a step-by-step plan for each stage.
 - **subagent-driven-development** or **executing-plans** carries the plan out.
 - **using-git-worktrees** keeps each stage's work isolated, and **finishing-a-development-branch** wraps it up.
-- **test-driven-development** is used for all logic: the mastery engine, daily-session builder, spaced review, song format, chord checking, the storage layer and backup and restore.
+- **test-driven-development** is used for all logic: the mastery engine, daily-session builder, spaced review, song format, chord checking, the hand-pose solver, the storage layer and backup and restore.
 - **systematic-debugging** is used for any failure, and **verification-before-completion** means nothing is called done without evidence.
 - **requesting-code-review** and **code-review** review each stage, **simplify** cleans it up, and **security-review** checks the parts handling data and keys. That covers the server listening only on `127.0.0.1`, the AI key, Spotify tokens and profile PINs.
 
@@ -340,6 +352,7 @@ The owner asked for Claude skills to be used where they help with building and q
 **Testing:**
 - **Automated tests** cover all logic, as above.
 - **Listening-feedback tests** use recordings from an open dataset of annotated acoustic-guitar recordings (such as GuitarSet), plus recordings made on the home PC once she has her guitar.
+- **3D hand tests** run on every chord in the app. Each fingertip must land within 1.5 mm of its target, and no part of the hand may pass through the neck, the strings it shouldn't touch, or another finger. The builder also screenshots each chord from every camera angle and checks them by eye.
 - **Browser tests** (Playwright) cover the main flows: choosing a profile, a lesson, a drill, adding a song and a breakdown.
 - **Windows tests:** development happens in Linux cloud sessions, so the installer, shortcuts and Windows-specific parts are tested on a Windows machine. That can be GitHub Actions' Windows runners (builder's call), with a final check on the home PC.
 - **A short checklist each stage** for the owner to run on the home PC with the real microphone and guitar.
@@ -353,6 +366,7 @@ These are proposals the owner can overturn:
 - **Mastery levels, criteria and spaced review** as described in section 6.2. The exact thresholds are tuned with real playing.
 - **Nothing is locked.** The app recommends, but never blocks.
 - **Code-drawn diagrams and animations** for anything a learner copies. AI-generated images are for decoration only.
+- **The free WebXR hand model** for the 3D hand. A more detailed model, which might cost money once, is the owner's call later.
 - **The narration voice** uses free Windows/Edge voices or a free open-source voice engine, with captions always available.
 - **YouTube lessons are optional extras**, not the main teaching.
 - **Build order** as listed in section 8. All three breakdown methods are kept, but MP3 analysis comes in Stage 2 because it's the heaviest to build.
@@ -366,6 +380,7 @@ These are proposals the owner can overturn:
 
 - Exact libraries: pitch detection, chord-check approach, MP3 chord and structure analysis, time-stretching, guitar samples, animation and charting.
 - Exact visual design and illustration style, within the look-and-feel direction above.
+- The hand-pose solver's tuning: preferred hand position, joint limits and how strongly each is held. Chords that need a hand-picked thumb or wrist position get one.
 - The full lesson text, narration scripts and the specific YouTube lessons, checked to embed and play.
 - Mastery thresholds, the tempo-increase rules and review intervals, tuned with real playing.
 - Thresholds for "sounds right" in listening feedback, tuned with real acoustic-guitar recordings.
