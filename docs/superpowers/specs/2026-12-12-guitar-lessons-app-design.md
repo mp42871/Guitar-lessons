@@ -1,7 +1,7 @@
 # Guitar Lessons App: Design
 
 Date: 2026-12-12
-Status: Draft, awaiting owner approval
+Status: Awaiting owner approval
 
 ## 1. Intent and why
 
@@ -24,7 +24,7 @@ These came from the owner and are fixed:
 - **Spotify Premium integration is required.** The household has Spotify Premium.
 - **She picks the songs she wants to learn**, and the app breaks each song down into its parts.
 - **All three ways of getting a song breakdown are offered** (section 6.3): AI draft, typed in by hand, and analysis of an MP3 file.
-- **Mainly used on a desktop computer.**
+- **Mainly used on a desktop computer running Windows.**
 - **Build approach B** (section 4): a web app that runs on the home computer.
 - **Match the features of the popular paid apps** where a free, private app can. Section 6 says how each feature is covered.
 
@@ -75,9 +75,10 @@ For song breakdowns, the owner was offered AI drafts, hand entry and MP3 analysi
 - **The rules keep changing.** Keep all Spotify code behind one module, so the rest of the app works without it. Before building, check every Spotify endpoint the app uses, such as search, playlists, liked songs and playback control, against the list of endpoints still allowed in Development Mode (Spotify's February 2026 migration guide).
 
 ### The home computer
-- **Operating system: OPEN QUESTION (Windows or Mac).** The app must run on that OS. The launcher and setup are OS-specific.
+- **Operating system: Windows.** The launcher, setup and file locations are Windows-specific. No Mac or Linux support is needed.
+- **Windows microphone privacy:** Windows must be set to let apps and the browser use the microphone. The first-run check detects a blocked microphone and explains how to turn it on.
 - **A microphone is required** for the tuner and the listening feedback. Many desktops don't have one, so a webcam mic or a USB mic is needed.
-- **Recommended browser:** Chrome or Edge. Microphone access works on `http://127.0.0.1` because browsers treat loopback addresses as secure.
+- **Recommended browser:** Edge, which comes with Windows, or Chrome. Microphone access works on `http://127.0.0.1` because browsers treat loopback addresses as secure.
 - **Internet** is needed for Spotify, AI breakdowns and YouTube lessons. Lessons, drills, the tuner, the metronome and saved songs must work offline.
 
 ### AI breakdowns
@@ -180,20 +181,21 @@ Chords or notes scroll toward a "now" line in time with a backing track or an MP
 ### 6.8 Backup
 - **A one-click backup** saves everything to a single file: progress, songs, breakdowns and recordings. MP3s are optional because of their size.
 - **Restore** from that file.
-- **An automatic weekly backup** to a folder the parent picks, ideally one that syncs to cloud storage.
+- **An automatic weekly backup** to a folder the parent picks. The default suggestion is a OneDrive folder, since Windows usually syncs it to the cloud.
 
 ## 7. How it's built (approach B)
 
 These are the builder-level calls made so far. The builder may refine them.
 
-- **Runs on the home computer.** A small local server serves the app and its data at `http://127.0.0.1:<port>`. A desktop icon starts the server and opens the browser, and closing it stops the server.
+- **Runs on the home computer.** A small local server serves the app and its data at `http://127.0.0.1:<port>`. A Windows desktop and Start menu shortcut starts the server in the background, with no console window, and opens the browser. A "Quit" control in the app, or a tray icon (builder's call), stops it.
 - **Front end:** TypeScript and React in the browser. It handles the Spotify Web Playback SDK, the microphone and audio analysis (Web Audio API and AudioWorklet), backing-track sounds and the animated diagrams.
 - **Server:** Python, because the best free music-analysis tools are in Python. It handles saved data, the MP3 analysis jobs, AI requests (which keep the API key off the browser) and backups.
 - **Spotify sign-in:** Authorization Code with PKCE, with the redirect going to the loopback IP.
-- **Storage:** a SQLite database plus a folder for MP3s and recordings, both in the user's app-data folder on that computer.
+- **Storage:** a SQLite database plus a folder for MP3s and recordings, both under `%LOCALAPPDATA%\GuitarLessons`.
 - **Offline-first:** everything except Spotify, AI and YouTube works without internet.
 - **Updates:** the code lives in this GitHub repo. An "update" script pulls the latest version and restarts the app.
-- **Setup:** a one-time install script for the chosen OS sets up Python, dependencies and the desktop icon. A first-run screen walks a parent through the Spotify developer app, the AI key and the microphone check.
+- **Setup:** a one-time PowerShell install script sets up Python (for example through `winget`), the dependencies and the shortcuts. The front end ships already built, so the home PC doesn't need JavaScript build tools. A first-run screen walks a parent through the Spotify developer app, the AI key and the microphone check.
+- **Windows check for MP3 analysis:** some popular music-analysis libraries are built for Linux and Mac first and can be hard to install on Windows. Choose tools that install cleanly on Windows, and prove it on Windows early in Stage 2. If none does, running the analysis inside WSL is the fallback.
 
 ## 8. Build stages
 
@@ -241,8 +243,8 @@ These are proposals the owner can overturn:
 - The database layout and the backup file format.
 - Whether the AI may look the song up on the web to improve accuracy. That would add about a cent per lookup.
 
-## 11. Open questions for the owner
+## 11. Questions put to the owner
 
-1. **Is the home computer a Windows PC or a Mac?** This decides the launcher and the setup steps.
-2. **Is there a date to aim for**, such as the day her guitar arrives? If so, Stage 1 may need to shrink to be ready in time.
-3. **Which Spotify account will she sign in with?** It must be Premium (a Family plan member counts). Whoever registers the Spotify developer app also needs Premium.
+- **Windows or Mac?** Windows (answered).
+- **Is there a date to aim for**, such as the day her guitar arrives? Not answered. **Default:** no deadline, and the build follows the stages in section 8. If a date comes up, Stage 1 gets trimmed to tuning, first chords, chord-switching drills and one song.
+- **Which Spotify account will she sign in with?** Not answered. **Default:** the app works with either her own account or a parent's. Setup notes that the account she signs in with must be Premium (a Family plan member counts), and that whoever registers the Spotify developer app also needs Premium.
