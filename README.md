@@ -21,6 +21,19 @@ and goes back to the version you had if anything goes wrong.
 
 Everyone's progress is kept in `%LOCALAPPDATA%\GuitarLessons\data`, away from the app itself.
 
+### Forgotten parent PIN
+
+Open **PowerShell** on the home PC and run this, with the parent's name as it appears in the app. It removes the PIN;
+then set a new one in Settings.
+
+```
+& "$env:LOCALAPPDATA\GuitarLessons\venv\Scripts\python.exe" -m guitar_lessons reset-pin "Name"
+```
+
+### If the app won't open
+
+Run `install.ps1` again. It gets the newest version and keeps everyone's progress.
+
 ## Working on the server
 
 ```

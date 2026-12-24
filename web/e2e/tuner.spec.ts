@@ -11,6 +11,8 @@ test('says when a string is in tune', async ({ page }) => {
   await expect(page.getByTestId('note')).toHaveText('A');
   await expect(page.getByText('In tune', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'E String 6' }).click();
+  // The app's own note must not count as the guitar
+  await expect(page.getByText('Listen, then play yours')).toBeVisible();
   await expect(page.getByTestId('note')).toHaveText('E');
   await expect(page.getByText('Too high, loosen')).toBeVisible();
   await page.getByRole('button', { name: 'Auto' }).click();

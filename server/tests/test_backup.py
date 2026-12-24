@@ -2,6 +2,7 @@ import json
 import sqlite3
 import threading
 import zipfile
+from contextlib import closing
 from datetime import datetime, timedelta
 
 import pytest
@@ -328,3 +329,35 @@ def test_app_starts_with_a_missing_backup_folder(tmp_path, client, parent, app):
 
     with TestClient(create_app(tmp_path), base_url=BASE_URL) as again:
         assert again.get("/api/health").status_code == 200
+
+
+def test_restore_keeps_this_computers_backup_folder(data, out):
+    before = backup.create(data, out)
+    with closing(db.connect(data)) as conn:
+        db.set_setting(conn, "backup_folder", str(out))
+        db.set_setting(conn, "last_backup_at", "2026-12-01T10:00:00")
+    backup.restore(data, before)
+    with closing(db.connect(data)) as conn:
+        assert db.get_setting(conn, "backup_folder") == str(out)
+        assert db.get_setting(conn, "last_backup_at") == "2026-12-01T10:00:00"
+
+
+def test_an_old_backup_that_cannot_be_deleted_is_not_a_failure(data, out, monkeypatch):
+    def locked(folder):
+        raise PermissionError("OneDrive is using it")
+
+    monkeypatch.setattr(backup, "_remove_old", locked)
+    assert backup.save_to_folder(data, out, datetime(2026, 12, 1)) is not None
+    with closing(db.connect(data)) as conn:
+        assert db.get_setting(conn, "last_backup_error") is None
+        assert db.get_setting(conn, "last_backup_at") == "2026-12-01T00:00:00"
+
+
+def test_a_database_error_counts_as_a_failed_backup(data, out, monkeypatch):
+    def full(*args, **kwargs):
+        raise sqlite3.OperationalError("database or disk is full")
+
+    monkeypatch.setattr(backup, "create", full)
+    assert backup.save_to_folder(data, out, datetime(2026, 12, 1)) is None
+    with closing(db.connect(data)) as conn:
+        assert db.get_setting(conn, "last_backup_error") == backup.DID_NOT_WORK

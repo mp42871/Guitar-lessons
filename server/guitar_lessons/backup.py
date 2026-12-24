@@ -1,6 +1,7 @@
 """Saving everything to one file, and putting it back."""
 
 import json
+import logging
 import os
 import re
 import shutil
@@ -26,6 +27,9 @@ NOT_OURS = "That isn't a Guitar Lessons backup."
 DAMAGED = "That backup file is damaged."
 TOO_NEW = "Update the app first, then restore."
 DID_NOT_WORK = "The last backup didn't work. Check the folder."
+
+
+log = logging.getLogger("guitar_lessons")
 
 
 class BackupError(Exception):
@@ -121,6 +125,7 @@ def restore(data_dir: Path, file: Path) -> None:
         with _opened(file) as (z, _):
             _unpack(z, new)
         _check_and_upgrade(new)
+        _keep_backup_settings(data_dir, new)
 
         safety = data_dir / "backups"
         safety.mkdir(exist_ok=True)
@@ -155,6 +160,18 @@ def _check_and_upgrade(folder: Path) -> None:
         raise BackupError(DAMAGED) from error
 
 
+def _keep_backup_settings(data_dir: Path, new: Path) -> None:
+    """Weekly backups belong to this computer, so restoring an older file mustn't stop them."""
+    keys = ("backup_folder", "last_backup_at", "last_backup_error")
+    with closing(db.connect(data_dir)) as conn:
+        current = {key: db.get_setting(conn, key) for key in keys}
+    if not current["backup_folder"]:
+        return
+    with closing(db.connect(new)) as conn, db.transaction(conn):
+        for key, value in current.items():
+            db.set_setting(conn, key, value)
+
+
 def _swap(data_dir: Path, new: Path, old: Path) -> None:
     names = [db.FILE_NAME, f"{db.FILE_NAME}-wal", f"{db.FILE_NAME}-shm", RECORDINGS]
     moved: list[tuple[Path, Path]] = []
@@ -182,9 +199,14 @@ def save_to_folder(data_dir: Path, folder: Path, now: datetime) -> Path | None:
     """Back up into the chosen folder and note how it went."""
     try:
         file = create(data_dir, folder, now)
-        _remove_old(folder)
-    except OSError:
+    except (OSError, sqlite3.Error):
+        log.exception("The backup to %s didn't work", folder)
         file = None
+    else:
+        try:
+            _remove_old(folder)
+        except OSError:  # OneDrive may be using one. The next backup tries again.
+            log.warning("Couldn't delete an old backup in %s", folder, exc_info=True)
     with closing(db.connect(data_dir)) as conn:
         if file:
             db.set_setting(conn, "last_backup_at", now.isoformat(timespec="seconds"))

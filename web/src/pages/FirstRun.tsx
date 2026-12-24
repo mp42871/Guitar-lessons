@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import { api } from '../api';
 import type { Profile } from '../app/session';
+import { tab } from '../app/tab';
 import { AVATARS, AvatarPicker } from '../ui/avatars';
 import { Problem } from '../ui/Dialog';
 import { PinField } from '../ui/PinField';
@@ -17,6 +18,7 @@ export function FirstRun({ onDone, explain }: { onDone(): Promise<void>; explain
     try {
       const me = await api.post<Profile>('/profiles', { name, avatar, pin: pin || null });
       await api.post('/session', { profileId: me.id, pin: pin || null });
+      tab.signIn();
       await onDone();
     } catch (e) {
       setError(explain(e));

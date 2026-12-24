@@ -13,6 +13,8 @@ const MESSAGES: Record<MicProblem, string> = {
   busy: 'Another app is using the microphone. Close it, then try again.',
 };
 const QUIET_MS = 1500;
+/** How long one of the app's own notes rings. */
+const NOTE_MS = 3000;
 
 type Shown = Reading & { inTune: boolean };
 
@@ -26,6 +28,12 @@ export function TunerPage() {
   const [soundFailed, setSoundFailed] = useState(false);
   const choice = useRef({ lock, capo });
   choice.current = { lock, capo };
+  // While the app plays a note, the microphone would hear it and call it in tune
+  const [playing, setPlaying] = useState(false);
+  const playingNow = useRef(false);
+  playingNow.current = playing;
+  const noteTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(noteTimer.current), []);
 
   useEffect(() => {
     if (!listening) return;
@@ -45,6 +53,7 @@ export function TunerPage() {
         const meter = new TuningMeter();
         let heardAt = 0;
         timer = setInterval(() => {
+          if (playingNow.current) return;
           const pitch = detectPitch(opened.read(), opened.sampleRate);
           const now = performance.now();
           if (pitch) {
@@ -70,7 +79,14 @@ export function TunerPage() {
   const pickString = (string: StringNo) => {
     setLock(string);
     setSoundFailed(false);
-    playNote(OPEN_MIDI[string] + capo).catch(() => setSoundFailed(true));
+    setReading(null);
+    setPlaying(true);
+    clearTimeout(noteTimer.current);
+    noteTimer.current = setTimeout(() => setPlaying(false), NOTE_MS);
+    playNote(OPEN_MIDI[string] + capo).catch(() => {
+      setSoundFailed(true);
+      setPlaying(false);
+    });
   };
 
   return (
@@ -84,7 +100,7 @@ export function TunerPage() {
           </button>
         </div>
       ) : listening ? (
-        <Meter reading={reading} />
+        <Meter reading={reading} playing={playing} />
       ) : (
         <div className="panel">
           <p>The tuner listens through your microphone. Nothing is recorded.</p>
@@ -127,11 +143,13 @@ export function TunerPage() {
   );
 }
 
-function Meter({ reading }: { reading: Shown | null }) {
+function Meter({ reading, playing }: { reading: Shown | null; playing: boolean }) {
   const cents = reading ? Math.max(-50, Math.min(50, reading.cents)) : 0;
   const close = reading !== null && Math.abs(reading.cents) <= 5;
   const words = !reading
-    ? 'Play one string'
+    ? playing
+      ? 'Listen, then play yours'
+      : 'Play one string'
     : reading.inTune
       ? 'In tune'
       : close

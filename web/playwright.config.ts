@@ -12,6 +12,7 @@ export default defineConfig({
   timeout: 30_000,
   forbidOnly: true,
   use: {
+    channel: executablePath ? undefined : 'chromium', // the full browser: the slim one has no microphone
     viewport: { width: 1280, height: 800 },
     launchOptions: { executablePath, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] },
   },

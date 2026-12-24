@@ -264,7 +264,9 @@ function Backups() {
   }
 
   let status: ReactNode = null;
-  if (settings?.lastBackupError) {
+  if (settings && !settings.backupFolder) {
+    status = <p className="problem">Weekly backups are off. Save a folder to turn them on.</p>;
+  } else if (settings?.lastBackupError) {
     status = <p className="problem">The last backup didn't work. Check the folder.</p>;
   } else if (settings?.backupFolder && settings.lastBackupAt) {
     status = <p>Last backup: {when(settings.lastBackupAt)}</p>;

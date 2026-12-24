@@ -1,3 +1,5 @@
+import re
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -54,3 +56,28 @@ def test_data_dir_default_is_in_local_app_data(tmp_path, monkeypatch):
     monkeypatch.delenv("GL_DATA_DIR", raising=False)
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     assert paths.data_dir() == tmp_path / "GuitarLessons" / "data"
+
+
+def test_file_types_do_not_depend_on_the_computer(client, monkeypatch):
+    # On Windows, other programs can change what Python thinks a .js file is
+    monkeypatch.setattr("starlette.responses.guess_type", lambda *a, **k: ("text/plain", None))
+    page = client.get("/")
+    assert page.headers["content-type"].startswith("text/html")
+    script = re.search(r'src="(/assets/[^"]+\.js)"', page.text).group(1)
+    style = re.search(r'href="(/assets/[^"]+\.css)"', page.text).group(1)
+    assert client.get(script).headers["content-type"].startswith("text/javascript")
+    assert client.get(style).headers["content-type"].startswith("text/css")
+    assert client.get("/icon.svg").headers["content-type"].startswith("image/svg+xml")
+
+
+@pytest.mark.parametrize("path", ["//evil.example/share/x", "///evil.example/share/x", "/%5C%5Cevil.example%5Cshare", "/C:/x"])
+def test_an_address_never_becomes_a_path_on_disk(client, monkeypatch, path):
+    # On Windows, touching \\server\share contacts that server
+    from pathlib import Path
+
+    def touched(self, *a, **k):
+        raise AssertionError(f"touched {self}")
+
+    monkeypatch.setattr(Path, "resolve", touched)
+    monkeypatch.setattr(Path, "is_file", touched)
+    client.get("http://127.0.0.1:47821" + path)

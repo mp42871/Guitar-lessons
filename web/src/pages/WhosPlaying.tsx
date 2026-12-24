@@ -2,6 +2,7 @@ import { type FormEvent, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { api } from '../api';
 import type { Profile } from '../app/session';
+import { tab } from '../app/tab';
 import { Avatar, PICK } from '../ui/avatars';
 import { Dialog, Problem } from '../ui/Dialog';
 import { PinField } from '../ui/PinField';
@@ -24,6 +25,7 @@ export function WhosPlaying({ people, onSignedIn, explain }: Props) {
 
   async function enter(person: Profile, adding: boolean, pin: string | null) {
     const me = await api.post<Profile>('/session', { profileId: person.id, pin });
+    tab.signIn();
     setAsking(null);
     if (adding) navigate('/settings', { state: { add: true } });
     else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -65,6 +67,7 @@ export function WhosPlaying({ people, onSignedIn, explain }: Props) {
         <AskPin
           title={asking.adding ? 'A parent can add people' : `Welcome back, ${asking.person.name}`}
           label={asking.adding ? "Parent's PIN" : 'PIN'}
+          isParent={asking.person.isParent}
           onPin={(pin) => enter(asking.person, asking.adding, pin)}
           explain={explain}
           onClose={() => setAsking(null)}
@@ -77,12 +80,13 @@ export function WhosPlaying({ people, onSignedIn, explain }: Props) {
 interface AskPinProps {
   title: string;
   label: string;
+  isParent: boolean;
   onPin(pin: string): Promise<void>;
   explain(error: unknown): string;
   onClose(): void;
 }
 
-function AskPin({ title, label, onPin, explain, onClose }: AskPinProps) {
+function AskPin({ title, label, isParent, onPin, explain, onClose }: AskPinProps) {
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
   const input = useRef<HTMLInputElement>(null);
@@ -109,6 +113,14 @@ function AskPin({ title, label, onPin, explain, onClose }: AskPinProps) {
             Back
           </button>
         </div>
+        <details>
+          <summary>Forgot the PIN?</summary>
+          <p>
+            {isParent
+              ? "It can be removed with the app's reset-pin command. The steps are under “Forgotten parent PIN” on the app's GitHub page."
+              : 'A parent can change it in Settings.'}
+          </p>
+        </details>
       </form>
     </Dialog>
   );

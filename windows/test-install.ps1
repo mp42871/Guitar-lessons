@@ -51,5 +51,26 @@ Assert ($LASTEXITCODE -eq 1) 'a broken update is reported'
 Assert ((git -C $App rev-parse HEAD) -eq $good) 'and undone'
 Assert (Test-AppRunning) 'and the working version is open'
 Assert (Test-Path $keep) 'and the data is still there'
+
+# Worse: a version that passes its check, upgrades the real data and then doesn't start
+git -C $origin reset --hard --quiet HEAD~1
+$db = Join-Path $origin 'server\guitar_lessons\db.py'
+(Get-Content $db -Raw).Replace('SCHEMA_VERSION = len(MIGRATIONS)', "MIGRATIONS.append('CREATE TABLE extra(x);')`nSCHEMA_VERSION = len(MIGRATIONS)") | Set-Content $db -NoNewline
+$main = Join-Path $origin 'server\guitar_lessons\__main__.py'
+(Get-Content $main -Raw).Replace('    server.run()', '    raise RuntimeError("broken on purpose")') | Set-Content $main -NoNewline
+git -C $origin commit --quiet -am 'An update that breaks after changing the data'
+powershell -NoProfile -ExecutionPolicy Bypass -File $update -NoPause
+Assert ($LASTEXITCODE -eq 1) 'an update that breaks late is reported'
+Assert ((git -C $App rev-parse HEAD) -eq $good) 'and undone too'
+Assert (Test-AppRunning) 'and the old version can still read the data'
+
+# The installer repairs a damaged app folder
+Stop-App
+Remove-Item (Join-Path $App '.git') -Recurse -Force
+git -C $origin reset --hard --quiet $good
+powershell -NoProfile -ExecutionPolicy Bypass -File $install -Source $origin -SkipWinget -NoPause
+Assert ($LASTEXITCODE -eq 0) 'installing over a damaged app'
+Assert (Test-Path $keep) 'and the data is still there'
+Assert (Start-App) 'and the app opens'
 Stop-App
 Assert (-not (Test-AppRunning)) 'quit'

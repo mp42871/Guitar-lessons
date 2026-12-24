@@ -11,15 +11,21 @@ import { TunerPage } from '../pages/Tuner';
 import { WhosPlaying } from '../pages/WhosPlaying';
 import { type Profile, type Session, SessionContext } from './session';
 import { Shell } from './Shell';
+import { tab } from './tab';
 
 const CHECK_MS = 10_000;
 
 /** Who is signed in, or null for nobody. */
-const whoIsPlaying = () =>
-  api.get<Profile>('/session').catch((error: unknown) => {
-    if (error instanceof ApiError && error.status === 401) return null;
-    throw error;
-  });
+async function whoIsPlaying(): Promise<Profile | null> {
+  if (!tab.signedIn()) return null;
+  try {
+    return await api.get<Profile>('/session');
+  } catch (error) {
+    if (!(error instanceof ApiError && error.status === 401)) throw error;
+    tab.signOut();
+    return null;
+  }
+}
 
 type State = 'loading' | 'ready' | 'stopped' | 'closed' | { problem: string };
 
@@ -80,6 +86,7 @@ export function App() {
         async switchPerson() {
           try {
             await api.del('/session');
+            tab.signOut();
             setPeople(await api.get<Profile[]>('/profiles'));
             navigate('/');
             setMe(null);

@@ -67,3 +67,31 @@ test('asks who is playing again after the app restarts', async ({ page, app }) =
   await page.reload();
   await expect(page.getByRole('heading', { name: "Who's playing?" })).toBeVisible();
 });
+
+test('closing the tab signs you out, and reloading does not', async ({ page, context }) => {
+  await addPeople(page, { name: 'Parent', pin: '4321' }, { name: 'Riley' });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Parent' }).click();
+  await page.getByLabel('PIN').fill('4321');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Hi, Parent')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Hi, Parent')).toBeVisible();
+  const address = page.url();
+  const next = await context.newPage();
+  await page.close();
+  await next.goto(address);
+  await expect(next.getByRole('heading', { name: "Who's playing?" })).toBeVisible();
+});
+
+test('says what to do about a forgotten PIN', async ({ page }) => {
+  await addPeople(page, { name: 'Parent', pin: '4321' }, { name: 'Riley', pin: '1111' });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Riley' }).click();
+  await page.getByText('Forgot the PIN?').click();
+  await expect(page.getByText('A parent can change it in Settings.')).toBeVisible();
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('button', { name: 'Parent' }).click();
+  await page.getByText('Forgot the PIN?').click();
+  await expect(page.getByText(/reset-pin/)).toBeVisible();
+});

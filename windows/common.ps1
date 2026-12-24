@@ -29,10 +29,26 @@ function Stop-App {
     throw "The app didn't close. Restart the computer and try again."
 }
 
+# Also ends a copy that is stuck and doesn't answer.
+function Stop-AppForSure {
+    try { Stop-App } catch { }
+    Get-CimInstance Win32_Process |
+        Where-Object { $_.CommandLine -match '-m guitar_lessons (serve|launch)' } |
+        ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+    Start-Sleep -Milliseconds 500
+}
+
+# An exact copy of the database files, in place of what is there. The app must be closed.
+function Copy-Database([string]$From, [string]$To) {
+    New-Item -ItemType Directory -Force $To | Out-Null
+    Get-ChildItem $To -Filter 'data.db*' -File | Remove-Item -Force
+    Get-ChildItem $From -Filter 'data.db*' -File | Copy-Item -Destination $To
+}
+
 function Start-App {
     $pythonw = Join-Path $Venv 'Scripts\pythonw.exe'
     Start-Process $pythonw -ArgumentList '-m', 'guitar_lessons', 'launch' -WorkingDirectory $Root
-    foreach ($i in 1..100) {
+    foreach ($i in 1..160) {
         if (Test-AppRunning) { return $true }
         Start-Sleep -Milliseconds 250
     }

@@ -113,16 +113,31 @@ def create_app(data_dir: Path) -> FastAPI:
     return app
 
 
+# Windows lets other programs change which type a file ending has, and browsers refuse
+# scripts and styles with the wrong type.
+FILE_TYPES = {
+    ".css": "text/css",
+    ".html": "text/html",
+    ".js": "text/javascript",
+    ".mp3": "audio/mpeg",
+    ".svg": "image/svg+xml",
+    ".woff": "font/woff",
+    ".woff2": "font/woff2",
+}
+
+
 def add_front_end(app: FastAPI) -> None:
-    root = WEB_DIR.resolve()
+    # Requests are looked up in this list and never turned into a path: on Windows, opening a
+    # path such as \\server\share contacts that server.
+    files = {f.relative_to(WEB_DIR).as_posix(): f for f in WEB_DIR.rglob("*") if f.is_file()}
 
     @app.get("/{path:path}", include_in_schema=False)
     def front_end(path: str):
         if path == "api" or path.startswith("api/"):
             raise HTTPException(404)
-        file = (root / path).resolve()
-        if file.is_relative_to(root) and file.is_file():
-            return FileResponse(file)
-        if "." in path.rsplit("/", 1)[-1]:  # a missing file, not a page of the app
-            raise HTTPException(404)
-        return FileResponse(root / "index.html")
+        file = files.get(path)
+        if file is None:
+            if "." in path.rsplit("/", 1)[-1]:  # a missing file, not a page of the app
+                raise HTTPException(404)
+            file = files["index.html"]
+        return FileResponse(file, media_type=FILE_TYPES.get(file.suffix, "application/octet-stream"))

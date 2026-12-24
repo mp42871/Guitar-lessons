@@ -72,6 +72,7 @@ test('restore asks first, and refuses other files', async ({ page }) => {
 test('backup folder', async ({ page, app }) => {
   await addPeople(page, ...FAMILY);
   await play(page, 'Parent', '/settings');
+  await expect(page.getByText('Weekly backups are off. Save a folder to turn them on.')).toBeVisible();
   await page.getByLabel('Backup folder').fill('nowhere');
   await page.getByRole('button', { name: 'Save folder' }).click();
   await expect(page.getByRole('alert')).toContainText('Type the whole folder path');
