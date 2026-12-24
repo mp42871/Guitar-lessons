@@ -1,0 +1,24 @@
+[project]
+name = "guitar-lessons"
+version = "0.1.0"
+description = "A private guitar teacher app for one household"
+requires-python = ">=3.13"
+dependencies = [
+  "fastapi>=0.168,<0.169",
+  "uvicorn>=0.58,<0.59",
+  "python-multipart>=0.0.20,<1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9.2,<10", "httpx2>=2.18,<3"]
+
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["guitar_lessons", "guitar_lessons.api"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["error"]

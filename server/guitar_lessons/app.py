@@ -1,0 +1,74 @@
+"""Builds the web app: security checks, the API and the built front end."""
+
+from pathlib import Path
+
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
+
+from . import __version__
+
+HOST = "127.0.0.1"
+PORT = 47821
+WEB_DIR = Path(__file__).parent / "web"
+
+CONTENT_SECURITY_POLICY = "; ".join(
+    [
+        "default-src 'self'",
+        "script-src 'self' https://www.youtube.com https://s.ytimg.com",
+        "frame-src https://www.youtube-nocookie.com https://www.youtube.com",
+        "img-src 'self' data: blob:",
+        "style-src 'self' 'unsafe-inline'",
+        "connect-src 'self'",
+        "worker-src 'self' blob:",
+        "frame-ancestors 'none'",
+    ]
+)
+
+
+def create_app(data_dir: Path) -> FastAPI:
+    app = FastAPI(title="Guitar Lessons", docs_url=None, redoc_url=None, openapi_url=None)
+    app.state.data_dir = data_dir
+    app.state.stop = lambda: None  # the server command replaces this
+
+    @app.middleware("http")
+    async def protect(request: Request, call_next):
+        if request.headers.get("host") != f"{HOST}:{PORT}":
+            response = JSONResponse({"detail": "Unknown host."}, 400)
+        elif request.method not in ("GET", "HEAD") and request.headers.get("x-guitar-app") != "1":
+            response = JSONResponse({"detail": "Not allowed."}, 403)
+        else:
+            response = await call_next(request)
+        response.headers["Content-Security-Policy"] = CONTENT_SECURITY_POLICY
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        if request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"
+        elif not request.url.path.startswith("/assets/"):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
+
+    @app.get("/api/health")
+    def health():
+        return {"app": "guitar-lessons", "version": __version__}
+
+    @app.post("/api/quit", status_code=204)
+    def quit_app(background: BackgroundTasks):
+        background.add_task(lambda: app.state.stop())
+
+    add_front_end(app)
+    return app
+
+
+def add_front_end(app: FastAPI) -> None:
+    root = WEB_DIR.resolve()
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def front_end(path: str):
+        if path == "api" or path.startswith("api/"):
+            raise HTTPException(404)
+        file = (root / path).resolve()
+        if file.is_relative_to(root) and file.is_file():
+            return FileResponse(file)
+        if "." in path.rsplit("/", 1)[-1]:  # a missing file, not a page of the app
+            raise HTTPException(404)
+        return FileResponse(root / "index.html")
