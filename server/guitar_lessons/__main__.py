@@ -1,10 +1,11 @@
 """Commands: python -m guitar_lessons <command>"""
 
 import argparse
+from datetime import datetime
 
 import uvicorn
 
-from . import db, paths, profiles
+from . import backup, db, paths, profiles
 from .app import HOST, PORT, create_app
 
 
@@ -40,7 +41,11 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("serve", help="run the app's server")
     reset = commands.add_parser("reset-pin", help="remove a forgotten PIN")
     reset.add_argument("name")
+    commands.add_parser("backup", help="save a backup now")
     args = parser.parse_args(argv)
+    if args.command == "backup":
+        print(f"Saved {backup.run_now(paths.data_dir(), datetime.now())}")
+        return 0
     if args.command == "reset-pin":
         return reset_pin(args.name)
     return serve()

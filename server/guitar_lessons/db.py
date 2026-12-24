@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from fastapi import Request
+from fastapi import FastAPI, Request
 
 FILE_NAME = "data.db"
 
@@ -81,12 +81,20 @@ def _statements(script: str) -> Iterator[str]:
             current = ""
 
 
+@contextmanager
+def open_for(app: FastAPI) -> Iterator[sqlite3.Connection]:
+    """A connection for one piece of work, never open during a restore."""
+    with app.state.gate.shared():
+        conn = connect(app.state.data_dir)
+        try:
+            yield conn
+        finally:
+            conn.close()
+
+
 def get_conn(request: Request) -> Iterator[sqlite3.Connection]:
-    conn = connect(request.app.state.data_dir)
-    try:
+    with open_for(request.app) as conn:
         yield conn
-    finally:
-        conn.close()
 
 
 def get_setting(conn: sqlite3.Connection, key: str) -> str | None:
