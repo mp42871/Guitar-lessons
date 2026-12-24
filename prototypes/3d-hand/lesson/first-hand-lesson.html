@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example lesson: changing chords</title>
+<meta name="claude:search" content="An example guitar lesson screen with a realistic 3D hand that shows how to change between the G, C and D chords on an acoustic guitar neck. A voice narrates each step while the fingers move into place, a chord diagram stays in sync, and a practice loop changes chords on the beat with a metronome. Like an interactive video guitar lesson.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#10151f;--panel:#182131;--line:#2a3548;--ink:#f4ecdc;--soft:#b9b2a4;--accent:#ff6b4a;--cream:#f2e3c4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+.bar,.title,main,section{max-width:1240px;margin:0 auto;padding:0 20px}
+.bar{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;padding-top:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.crumb{color:var(--soft);font-size:15px}
+.crumb b{color:var(--ink);font-weight:600}
+.tag{font-size:14px;color:#1b1010;background:var(--cream);border-radius:999px;padding:3px 12px;font-weight:600}
+.title{padding-top:20px;padding-bottom:14px;display:flex;flex-wrap:wrap;gap:6px 28px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(34px,5vw,50px);font-weight:700}
+.title p{margin:0;color:var(--soft);max-width:540px}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:980px){main{grid-template-columns:minmax(0,1fr) 330px}}
+#view{position:relative;height:clamp(360px,58vh,700px);border-radius:16px 16px 0 0;overflow:hidden;background:#141b28;touch-action:none}
+#view canvas{display:block;width:100%;height:100%;outline:none}
+#status{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--soft);font-size:18px}
+#status[hidden]{display:none}
+#views{position:absolute;top:12px;left:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 110px)}
+#badge{position:absolute;top:8px;right:16px;font:700 64px/1 "Barlow Condensed",sans-serif;color:var(--cream);text-shadow:0 2px 12px rgba(0,0,0,.5);pointer-events:none}
+#hint{position:absolute;bottom:10px;right:14px;color:var(--soft);font-size:14px;pointer-events:none}
+#caption{background:#1c2638;border-top:1px solid var(--line);padding:14px 18px;min-height:76px;font-size:19px;line-height:1.4;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#caption .beats{display:inline-flex;gap:8px}
+#caption .beats i{width:16px;height:16px;border-radius:50%;background:#3a4760;display:inline-block}
+#caption .beats i.on{background:var(--accent)}
+#caption .big{font:700 34px/1 "Barlow Condensed",sans-serif}
+.transport{background:var(--panel);border-radius:0 0 16px 16px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.seg{display:flex;gap:4px;align-items:center}
+.seg span{color:var(--soft);font-size:15px;margin-right:4px}
+button{font:600 16px Barlow,sans-serif;color:var(--ink);background:#202b3e;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:#4a5872}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:#141b28;border-color:var(--ink)}
+#views button{background:rgba(16,21,31,.78);backdrop-filter:blur(6px);min-height:40px;padding:6px 12px;font-size:15px}
+#views button[aria-pressed=true]{background:var(--ink);color:#141b28}
+.primary{background:var(--accent);border-color:var(--accent);color:#1b1010;min-width:130px}
+.primary:hover{border-color:#ffd2c6}
+aside{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.diagram{display:flex;gap:14px;align-items:center}
+.diagram svg{width:150px;flex:none}
+.diagram p{margin:0;color:var(--soft);font-size:15px}
+.diagram p b{color:var(--ink)}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+ol button{width:100%;text-align:left;display:flex;gap:12px;align-items:center;padding:8px 12px;font-weight:500}
+ol .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#2a3650;font:700 16px "Barlow Condensed",sans-serif}
+ol button[aria-current=step]{border-color:var(--accent);background:#221c22}
+ol button[aria-current=step] .n{background:var(--accent);color:#1b1010}
+ol button.done .n{background:var(--cream);color:#1b1410}
+.skins{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.skins span{color:var(--soft);font-size:15px;margin-right:4px}
+.skins button{width:40px;height:40px;min-height:40px;border-radius:50%;padding:0;border:3px solid transparent}
+.skins button[aria-pressed=true]{border-color:var(--ink)}
+section.about{margin-top:32px;padding-bottom:48px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){section.about{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.about h2{font-size:26px;margin-bottom:6px}
+.about p{margin:0;color:var(--soft)}
+.credit{grid-column:1/-1;font-size:14px;color:#8f8a80;border-top:1px solid var(--line);padding-top:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="crumb"><b>Level 1</b> · Chord changes · Lesson 4 of 9</div>
+  <span class="tag">Example lesson</span>
+</div>
+<div class="title">
+  <h1>Changing chords: G, C and D</h1>
+  <p>These three chords turn up in a huge number of country and folk songs. Watch how the hand moves between them, then loop the changes slowly.</p>
+</div>
+<main>
+  <div>
+    <div id="view">
+      <div id="status">Loading the 3D hand…</div>
+      <div id="views" role="group" aria-label="Camera angle">
+        <button data-v="angle" aria-pressed="true">3/4</button>
+        <button data-v="front" aria-pressed="false">Front</button>
+        <button data-v="player" aria-pressed="false">Your view</button>
+        <button data-v="close" aria-pressed="false">Close-up</button>
+      </div>
+      <div id="badge" aria-hidden="true">G</div>
+      <div id="hint">Drag to turn</div>
+    </div>
+    <div id="caption" aria-live="polite">Press Play to start the lesson. A voice talks you through each chord while the hand shows it.</div>
+    <div class="transport">
+      <button id="back" aria-label="Previous step">Back</button>
+      <button id="play" class="primary">Play lesson</button>
+      <button id="next" aria-label="Next step">Next</button>
+      <div class="seg" role="group" aria-label="Speed"><span>Speed</span>
+        <button data-s="0.5" aria-pressed="false">½×</button><button data-s="0.75" aria-pressed="true">¾×</button><button data-s="1" aria-pressed="false">1×</button>
+      </div>
+      <button id="voice" aria-pressed="true">Voice on</button>
+    </div>
+  </div>
+  <aside>
+    <div class="card diagram"><svg id="box" viewBox="0 0 150 190" role="img" aria-label="Chord diagram"></svg><p id="boxText"></p></div>
+    <ol id="steps"></ol>
+    <div class="skins" role="group" aria-label="Skin tone"><span>Skin tone</span></div>
+  </aside>
+</main>
+<section class="about">
+  <div><h2>How it's made</h2><p>The hand positions for G, C and D were worked out ahead of time by the posing code and saved with the lesson, as the design describes. The lesson only plays them back, so it opens quickly and every fingertip is exactly on its string and fret.</p></div>
+  <div><h2>In the real app</h2><p>After this lesson the app listens through the microphone while you loop the changes. It counts clean changes and speeds the loop up once you're ready. Your progress and the song you're working toward sit around it.</p></div>
+  <div><h2>What's a placeholder</h2><p>The chords, fingerings, notes and lesson text are real. The lesson number and layout are placeholders until the app's design is done. The voice is your computer's built-in one, so it sounds different on each machine.</p></div>
+  <p class="credit">Hand model: WebXR Input Profiles generic hand, © Amazon, MIT license. 3D engine: three.js, MIT license. The guitar is drawn by code.</p>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" integrity="sha384-vV17nr/rMaJqmeZkFUzXLpHdQ+ME5QHKdydaqqN+3Ga39RJlNrTatJxHwGV4ml2C" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js" integrity="sha384-FassWWYNEPQsuRQm+59KIMcDetEc30bNyE9yfx16Ok8lvoowyH81LtrPmLWltJMh" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" integrity="sha384-I0DMsfimAPIqWT8lF+oA997gRgdUi3jhidoTq3fN0zmn35smXZukD01FLnsPRU9i" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js" integrity="sha384-NG9Vjao8FDKsRPhzsQGvMRSCrkgzJlysZlYZ69P52mH1tEpkurCHq0M8jbSP7/gl" crossorigin="anonymous"></script>
+<script src="hand-data.js"></script>
+<script>
+(function () {
+
+'use strict';
+const $ = s => document.querySelector(s);
+const statusEl = $('#status');
+const say = m => { statusEl.textContent = m; statusEl.hidden = false; };
+if (!window.THREE || !THREE.GLTFLoader || !THREE.OrbitControls || !window.HAND_GLB) { say('The 3D files did not load. Try reloading the page.'); return; }
+if (THREE.ColorManagement) THREE.ColorManagement.legacyMode = false;
+const V3 = THREE.Vector3, Q = THREE.Quaternion;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* ---------- guitar measurements (cm): nut at x=0, body toward -x, low E on top (+y), fretboard faces +z ---------- */
+const SL = 64.5;
+const fretX = n => -SL * (1 - Math.pow(2, -n / 12));
+const tt = x => Math.max(0, -x) / 32.25;
+const halfW = x => (4.35 + 1.0 * Math.min(tt(x), 1.4)) / 2;
+const halfS = x => (3.55 + 0.75 * tt(x)) / 2;
+const strY = (s, x) => halfS(x) * ((s - 1) / 2.5 - 1);      // s: 1 = high e (bottom) … 6 = low E (top)
+const strZ = x => 0.17 + 0.2 * tt(x);
+const backD = x => 1.6 + 0.25 * Math.min(tt(x), 1.4);
+const BT = 0.6, BOARD_END = fretX(20) - 0.8, BODY_X = fretX(14);
+const zBack = (x, y) => -BT - backD(x) * Math.sqrt(Math.max(0, 1 - (y / halfW(x)) ** 2));
+
+/* ---------- renderer ---------- */
+const view = $('#view');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  if (!renderer.getContext()) throw new Error('no context');
+} catch (e) { say('This test needs 3D graphics (WebGL), and they are turned off in this browser.'); return; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.92;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+view.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const BG = new THREE.Color('#141b28');
+scene.background = BG;
+scene.fog = new THREE.Fog(BG, 110, 230);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+
+const world = new THREE.Group(); scene.add(world);
+const camera = new THREE.PerspectiveCamera(30, 1, 1, 600);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.minDistance = 9; controls.maxDistance = 170;
+
+scene.add(new THREE.HemisphereLight('#c9d6ff', '#3a2618', 0.25));
+const key = new THREE.DirectionalLight('#ffeedd', 2.3);
+key.position.set(-22, 30, 44); key.target.position.set(-8, -1, 0);
+key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -26, right: 26, top: 22, bottom: -22, near: 10, far: 130 });
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.03;
+world.add(key, key.target);
+const rim = new THREE.DirectionalLight('#a9c0ff', 0.9); rim.position.set(18, -24, -30); world.add(rim);
+const fill = new THREE.DirectionalLight('#ffd9c2', 0.35); fill.position.set(30, -10, 30); world.add(fill);
+
+/* ---------- textures drawn in canvas ---------- */
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
+function canvasTex(w, h, draw, srgb = true) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  if (srgb) t.encoding = THREE.sRGBEncoding;
+  t.anisotropy = maxAniso; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function grain(g, w, h, base, cols, n, wmax) {
+  g.fillStyle = base; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < n; i++) {
+    const y = rnd() * h, x = rnd() * w - 100, len = 120 + rnd() * 600;
+    g.strokeStyle = cols[i % cols.length].replace('A', (0.12 + rnd() * 0.35).toFixed(2));
+    g.lineWidth = 0.6 + rnd() * wmax; g.beginPath(); g.moveTo(x, y);
+    g.bezierCurveTo(x + len * 0.33, y + (rnd() - 0.5) * 5, x + len * 0.66, y + (rnd() - 0.5) * 5, x + len, y + (rnd() - 0.5) * 7);
+    g.stroke();
+  }
+}
+const roseTex = canvasTex(1024, 256, (g, w, h) => grain(g, w, h, '#3b2217', ['rgba(18,9,5,A)', 'rgba(98,58,36,A)', 'rgba(60,32,20,A)'], 1100, 2.4));
+roseTex.repeat.set(1 / 46, 1 / 7);
+const spruceTex = canvasTex(1024, 1024, (g, w, h) => {
+  g.fillStyle = '#c4955a'; g.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 3 + rnd() * 6) { g.fillStyle = `rgba(150,92,40,${(0.10 + rnd() * 0.22).toFixed(2)})`; g.fillRect(0, y, w, 0.8 + rnd() * 1.6); }
+});
+spruceTex.repeat.set(1 / 60, 1 / 30);
+const mahogTex = canvasTex(1024, 256, (g, w, h) => grain(g, w, h, '#7a4126', ['rgba(60,25,12,A)', 'rgba(140,80,45,A)'], 700, 2));
+const woundTex = canvasTex(4, 32, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#000'); gr.addColorStop(0.5, '#fff'); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, false);
+const knitTex = canvasTex(256, 64, (g, w, h) => {
+  g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+  for (let x = 0; x < w; x += 8) { const gr = g.createLinearGradient(x, 0, x + 8, 0); gr.addColorStop(0, '#4a4a4a'); gr.addColorStop(0.5, '#d0d0d0'); gr.addColorStop(1, '#4a4a4a'); g.fillStyle = gr; g.fillRect(x, 0, 8, h); }
+}, false);
+knitTex.repeat.set(1, 1);
+
+/* ---------- materials ---------- */
+const M = {
+  rose: new THREE.MeshStandardMaterial({ map: roseTex, roughness: 0.62, envMapIntensity: 0.5 }),
+  mahog: new THREE.MeshPhysicalMaterial({ map: mahogTex, roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.35, envMapIntensity: 0.6 }),
+  spruce: new THREE.MeshPhysicalMaterial({ map: spruceTex, roughness: 0.38, clearcoat: 0.9, clearcoatRoughness: 0.15, envMapIntensity: 0.6 }),
+  fret: new THREE.MeshStandardMaterial({ color: '#d9d7cf', metalness: 1, roughness: 0.22 }),
+  chrome: new THREE.MeshStandardMaterial({ color: '#e7e8ea', metalness: 1, roughness: 0.12 }),
+  bone: new THREE.MeshStandardMaterial({ color: '#efe6d2', roughness: 0.42 }),
+  pearl: new THREE.MeshPhysicalMaterial({ color: '#f3efe6', roughness: 0.2, clearcoat: 1, sheen: 1, sheenColor: new THREE.Color('#bfe3ff') }),
+  head: new THREE.MeshPhysicalMaterial({ color: '#16110d', roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.08 }),
+  dark: new THREE.MeshBasicMaterial({ color: '#070504' }),
+};
+
+/* ---------- guitar ---------- */
+const guitar = new THREE.Group(); world.add(guitar);
+const add = (geo, mat, cast = true, recv = true) => { const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = recv; guitar.add(m); return m; };
+
+{ // fretboard
+  const s = new THREE.Shape();
+  s.moveTo(0, -halfW(0)); s.lineTo(BOARD_END, -halfW(BOARD_END)); s.lineTo(BOARD_END, halfW(BOARD_END)); s.lineTo(0, halfW(0)); s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: BT, bevelEnabled: false }); g.translate(0, 0, -BT);
+  add(g, M.rose, false, true);
+}
+{ // neck back
+  const N = 48, K = 24, x0 = 0.6, x1 = BODY_X + 1.5, pos = [], idx = [];
+  for (let i = 0; i <= N; i++) {
+    const x = x0 + (x1 - x0) * i / N, hw = halfW(x), d = backD(x);
+    for (let j = 0; j <= K; j++) { const a = Math.PI * j / K; pos.push(x, hw * Math.cos(a), -BT - d * Math.sin(a)); }
+  }
+  for (let i = 0; i < N; i++) for (let j = 0; j < K; j++) { const a = i * (K + 1) + j, b = a + K + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+  const uv = []; for (let i = 0; i <= N; i++) for (let j = 0; j <= K; j++) uv.push(i / N * 1.2, j / K * 0.3);
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
+  add(g, M.mahog);
+}
+for (let n = 1; n <= 20; n++) { // frets
+  const x = fretX(n), g = new THREE.CylinderGeometry(0.105, 0.105, 2 * halfW(x) - 0.05, 12, 1);
+  const m = add(g, M.fret, true, true); m.position.set(x, 0, 0.0);
+}
+add(new THREE.BoxGeometry(0.5, 2 * halfW(0) + 0.1, BT + 0.12), M.bone).position.set(0.25, 0, (0.12 - BT) / 2);
+for (const n of [3, 5, 7, 9, 12, 15, 17, 19]) { // inlay dots
+  const x = (fretX(n - 1) + fretX(n)) / 2;
+  for (const y of n === 12 ? [-1.25, 1.25] : [0]) add(new THREE.CircleGeometry(0.3, 32), M.pearl, false, true).position.set(x, y, 0.004);
+}
+// body (upper part of a dreadnought, drawn simply)
+{
+  const bx = BODY_X + 0.6, pts = [[0, 4.2], [-3, 11.2], [-9, 14.4], [-17, 12.9], [-27, 18.2], [-38, 19.8], [-47, 15], [-50.5, 0]];
+  const s = new THREE.Shape(); s.moveTo(bx, 0);
+  s.splineThru(pts.map(([x, y]) => new THREE.Vector2(bx + x, y)));
+  s.splineThru(pts.slice(0, -1).reverse().map(([x, y]) => new THREE.Vector2(bx + x, -y)).concat([new THREE.Vector2(bx, 0)]));
+  const g = new THREE.ExtrudeGeometry(s, { depth: 10, bevelEnabled: true, bevelThickness: 0.35, bevelSize: 0.35, bevelSegments: 3, curveSegments: 40 });
+  g.translate(0, 0, -10 - BT - 0.35);
+  add(g, M.spruce, false, true);
+  const hole = add(new THREE.CircleGeometry(5.1, 64), M.dark, false, false); hole.position.set(-50.2, 0, -BT + 0.01);
+  const ros = add(new THREE.RingGeometry(5.6, 6.5, 80), new THREE.MeshStandardMaterial({ color: '#2a1a10', roughness: 0.5 }), false, true); ros.position.set(-50.2, 0, -BT + 0.012);
+  const ros2 = add(new THREE.RingGeometry(5.85, 6.15, 80), M.bone, false, true); ros2.position.set(-50.2, 0, -BT + 0.016);
+  // bridge, saddle, pins
+  const br = add(new THREE.BoxGeometry(3.6, 15, 0.9), M.rose); br.position.set(-SL - 0.9, 0, -BT + 0.45);
+  const sd = add(new THREE.BoxGeometry(0.3, 7.6, 1.1), M.bone); sd.position.set(-SL, 0, -BT + 0.6);
+  for (let s2 = 1; s2 <= 6; s2++) add(new THREE.SphereGeometry(0.28, 16, 10), M.bone).position.set(-SL - 1.7, strY(s2, -SL) * 1.02, -BT + 0.92);
+}
+// headstock, angled back
+const headG = new THREE.Group(); headG.position.set(0.5, 0, -0.1); headG.rotation.y = 0.24; guitar.add(headG);
+const posts = {};
+{
+  const s = new THREE.Shape();
+  s.moveTo(0, -2.35); s.bezierCurveTo(3, -2.6, 4, -4.3, 7, -4.4); s.lineTo(16, -4.6); s.bezierCurveTo(18.5, -4.6, 19, -3, 19, 0);
+  s.bezierCurveTo(19, 3, 18.5, 4.6, 16, 4.6); s.lineTo(7, 4.4); s.bezierCurveTo(4, 4.3, 3, 2.6, 0, 2.35); s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: 1.5, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.08, bevelSegments: 2, curveSegments: 24 });
+  g.translate(0, 0, -1.58);
+  const m = new THREE.Mesh(g, [M.head, M.mahog]); m.castShadow = m.receiveShadow = true; headG.add(m);
+  const order = { 6: [4.2, 3.05], 5: [8.6, 3.2], 4: [13, 3.3], 1: [4.2, -3.05], 2: [8.6, -3.2], 3: [13, -3.3] };
+  for (const s2 in order) {
+    const [px, py] = order[s2];
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, 1.5, 16), M.chrome); post.rotation.x = Math.PI / 2; post.position.set(px, py, 0.7); post.castShadow = true; headG.add(post);
+    const bush = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.12, 20), M.chrome); bush.rotation.x = Math.PI / 2; bush.position.set(px, py, 0.05); headG.add(bush);
+    const sy = Math.sign(py), shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 2.2, 10), M.chrome); shaft.position.set(px, sy * 5.4, -0.75); headG.add(shaft);
+    const btn = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12), M.chrome); btn.scale.set(0.28, 0.75, 0.62); btn.position.set(px, sy * 6.6, -0.75); btn.castShadow = true; headG.add(btn);
+    posts[s2] = new V3(px + 0.3 * -1, py - sy * 0.3, 0.35);
+  }
+}
+headG.updateMatrixWorld(true);
+
+/* ---------- strings (they can vibrate) ---------- */
+const GAUGE = { 1: 0.0165, 2: 0.022, 3: 0.033, 4: 0.044, 5: 0.058, 6: 0.072 };
+const strings = {};
+function stringMat(s) {
+  const wound = s >= 3;
+  const m = new THREE.MeshStandardMaterial(wound ? { color: '#c79a62', metalness: 1, roughness: 0.38, bumpMap: woundTex, bumpScale: 0.6 } : { color: '#e4e6e8', metalness: 1, roughness: 0.18 });
+  if (wound) { m.bumpMap = woundTex.clone(); m.bumpMap.needsUpdate = true; m.bumpMap.repeat.set(1, 700); }
+  const u = { uAmp: { value: 0 }, uPh: { value: 0 }, uLen: { value: 1 }, uL: { value: 1 } };
+  m.userData.u = u;
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, u);
+    sh.vertexShader = 'uniform float uAmp;uniform float uPh;uniform float uLen;uniform float uL;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nfloat uu = clamp((position.y + uL*0.5)/uLen, 0.0, 1.0);\ntransformed.x += uAmp * sin(3.14159*uu) * sin(uPh);');
+  };
+  return m;
+}
+function rod(a, b, r, mat, seg = 10) {
+  const d = b.clone().sub(a), L = d.length();
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, seg, 1), mat);
+  m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(new V3(0, 1, 0), d.normalize());
+  m.castShadow = true; guitar.add(m); return { m, L };
+}
+for (let s = 1; s <= 6; s++) {
+  const a = new V3(-SL, strY(s, -SL), strZ(-SL)), b = new V3(0, strY(s, 0), strZ(0));
+  const mat = stringMat(s), r = GAUGE[s];
+  const main = rod(a, b, r, mat, 10);
+  mat.userData.u.uL.value = main.L; mat.userData.u.uLen.value = main.L;
+  const plain = mat.clone(); plain.onBeforeCompile = () => {}; // short pieces don't vibrate
+  rod(b, headG.localToWorld(posts[s].clone()), r, plain, 8);
+  rod(a, new V3(-SL - 1.7, strY(s, -SL) * 1.02, -BT + 1.0), r, plain, 8);
+  strings[s] = { mat, L: main.L, amp: 0 };
+}
+
+/* ---------- labels and target markers ---------- */
+function labelTex(text, fg, bg, ring) {
+  return canvasTex(128, 128, (g) => {
+    g.clearRect(0, 0, 128, 128);
+    if (bg) { g.fillStyle = bg; g.beginPath(); g.arc(64, 64, 58, 0, 7); g.fill(); }
+    if (ring) { g.strokeStyle = ring; g.lineWidth = 12; g.beginPath(); g.arc(64, 64, 50, 0, 7); g.stroke(); }
+    if (text) { g.fillStyle = fg; g.font = '700 78px "Barlow Condensed", Barlow, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 64, 69); }
+  });
+}
+const FRET_BACK = 0.95;
+const target = (s, n) => { const x = fretX(n) + FRET_BACK; return new V3(x, strY(s, x), 0.24); };
+
+/* ---------- chords: which finger goes where ---------- */
+const CHORDS = {
+  G: { press: { middle: [6, 3], index: [5, 2], ring: [1, 3] }, order: ['middle', 'index', 'ring'], mute: [],
+       notes: { 6: 98.0, 5: 123.47, 4: 146.83, 3: 196.0, 2: 246.94, 1: 392.0 }, text: '<b>G</b>: strum all six strings.' },
+  C: { press: { ring: [5, 3], middle: [4, 2], index: [2, 1] }, order: ['ring', 'middle', 'index'], mute: [6],
+       notes: { 5: 130.81, 4: 164.81, 3: 196.0, 2: 261.63, 1: 329.63 }, text: '<b>C</b>: skip the 6th string.' },
+  D: { press: { index: [3, 2], ring: [2, 3], middle: [1, 2] }, order: ['index', 'ring', 'middle'], mute: [6, 5],
+       notes: { 4: 146.83, 3: 220.0, 2: 293.66, 1: 369.99 }, text: '<b>D</b>: strum only the four thinnest strings.',
+       tweak: { kx: 0.2, ky: -3.3, kz: 1.5 } }, // D is a tight shape: the hand sits a little nearer the neck
+};
+const NUM = { index: '1', middle: '2', ring: '3' };
+const fretOf = (name, s) => { for (const f in CHORDS[name].press) { const [ss, n] = CHORDS[name].press[f]; if (ss === s) return n; } return 0; };
+const markers = {};
+for (const f of ['index', 'middle', 'ring']) {
+  const m = new THREE.Mesh(new THREE.CircleGeometry(0.62, 40), new THREE.MeshBasicMaterial({ map: labelTex(NUM[f], '#1b1010', '#ff6b4a'), transparent: true, depthWrite: false }));
+  m.renderOrder = 2; guitar.add(m); markers[f] = m;
+}
+const openTex = labelTex('', '', null, '#f2e3c4'), muteTex = labelTex('×', '#d8d0c0');
+const nutMarks = {};
+for (let s = 1; s <= 6; s++) {
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: openTex, transparent: true, depthWrite: false }));
+  sp.scale.setScalar(0.8); sp.position.set(1.35, strY(s, 0), 0.9); guitar.add(sp); nutMarks[s] = sp;
+  const lab = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex(String(s), '#b9b2a4'), transparent: true, depthWrite: false }));
+  lab.scale.setScalar(0.85); lab.position.set(2.8, strY(s, 0) * 1.12, 1.4); guitar.add(lab);
+}
+function showMarks(name) {
+  const ch = CHORDS[name];
+  for (const f in ch.press) { const p = target(...ch.press[f]); markers[f].position.set(p.x, p.y, 0.02); }
+  for (let s = 1; s <= 6; s++) {
+    const sp = nutMarks[s], muted = ch.mute.includes(s);
+    sp.visible = muted || !fretOf(name, s); sp.material.map = muted ? muteTex : openTex;
+  }
+}
+
+/* ---------- sound ---------- */
+let ctx = null; const cache = {};
+function ac() {
+  try { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); } if (ctx.state === 'suspended') ctx.resume(); } catch (e) { return null; }
+  return ctx;
+}
+function pluckBuf(freq) {
+  if (cache[freq]) return cache[freq];
+  const sr = ctx.sampleRate, N = Math.max(2, Math.round(sr / freq)), len = Math.floor(sr * 2.6);
+  const buf = ctx.createBuffer(1, len, sr), d = buf.getChannelData(0), r = new Float32Array(N);
+  for (let i = 0; i < N; i++) r[i] = Math.random() * 2 - 1;
+  for (let k = 0; k < 2; k++) for (let i = 0; i < N; i++) r[i] = (r[i] + r[(i + 1) % N]) / 2;
+  const decay = freq < 150 ? 0.9988 : 0.998; let p = 0;
+  for (let i = 0; i < len; i++) { const a = r[p], b = r[(p + 1) % N]; r[p] = (a + b) / 2 * decay; d[i] = a; p = (p + 1) % N; }
+  return (cache[freq] = buf);
+}
+function pluck(freq, when, vol) {
+  const c = ctx; if (!c) return;
+  const src = c.createBufferSource(); src.buffer = pluckBuf(freq);
+  const g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
+  g.gain.setValueAtTime(vol, when); g.gain.setTargetAtTime(0, when + 1.9, 0.18);
+  src.connect(g); g.connect(lp); lp.connect(c.destination); src.start(when); src.stop(when + 2.6);
+}
+function strum(name, delay, vol) {
+  const c = ac(), ch = CHORDS[name], d = delay || 0; let k = 0;
+  for (let s = 6; s >= 1; s--) {
+    if (ch.mute.includes(s)) continue;
+    const t = d + (k++) * 0.035, n = fretOf(name, s), st = strings[s];
+    if (c) pluck(ch.notes[s], c.currentTime + 0.03 + t, vol || 0.9);
+    setTimeout(() => { st.amp = 0.07; st.len = n ? st.L * (SL + fretX(n)) / SL : st.L; }, t * 1000);
+  }
+}
+function click(accent) {
+  const c = ac(); if (!c) return;
+  const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + 0.01;
+  o.frequency.value = accent ? 1500 : 1000;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.08);
+}
+
+/* ---------- hand ---------- */
+const HS = 0.94;                       // hand size relative to the model (a smaller, younger hand)
+const handGroup = new THREE.Group(); handGroup.scale.setScalar(100 * HS); world.add(handGroup);
+const SKINS = ['#f3cfb3', '#e2b08f', '#c48a62', '#94603f', '#5e3c27'];
+const NAIL_TINT = new THREE.Color('#f4d2cc');
+const skinMat = new THREE.MeshPhysicalMaterial({ color: SKINS[1], roughness: 0.55, metalness: 0, sheen: 0.35, sheenRoughness: 0.5, sheenColor: new THREE.Color('#ff9c7f'), clearcoat: 0.05, clearcoatRoughness: 0.6, envMapIntensity: 0.4 });
+const nailMat = new THREE.MeshPhysicalMaterial({ color: '#f2cfc4', roughness: 0.32, clearcoat: 0.5, clearcoatRoughness: 0.2, envMapIntensity: 0.5 });
+const sleeveMat = new THREE.MeshStandardMaterial({ color: '#5d6b7d', roughness: 0.95, bumpMap: knitTex, bumpScale: 1.2, side: THREE.DoubleSide, envMapIntensity: 0.5 });
+
+const FING = ['index', 'middle', 'ring', 'pinky'];
+const CH = ['metacarpal', 'phalanx-proximal', 'phalanx-intermediate', 'phalanx-distal', 'tip'];
+const TCH = ['thumb-metacarpal', 'thumb-phalanx-proximal', 'thumb-phalanx-distal', 'thumb-tip'];
+const FIDX = { index: 6, middle: 9, ring: 12, pinky: 15 };
+const DIPK = 0.62;
+let bones = {}, rest = {}, K = {}, TL = [], F0, T0, P0, Nt, Rbase, pressedX, liftedX = {}, poseX;
+
+function qAxis(axis, ang) { return new Q().setFromAxisAngle(axis, ang); }
+function qRot(v) { const a = v.length(); return a < 1e-9 ? new Q() : new Q().setFromAxisAngle(v.clone().divideScalar(a), a); }
+const P = n => rest[n].p;
+
+function buildKinematics() {
+  F0 = P('middle-finger-phalanx-proximal').clone().sub(P('wrist')).normalize();
+  T0 = P('index-finger-phalanx-proximal').clone().sub(P('pinky-finger-phalanx-proximal'));
+  T0.addScaledVector(F0, -T0.dot(F0)).normalize();
+  P0 = new V3().crossVectors(F0, T0);                       // palm faces +P0
+  const inv = n => rest[n].q.clone().invert();
+  const local = (n, w) => w.clone().applyQuaternion(inv(n)).normalize();
+  const link = (a, b) => ({ name: b, l: P(b).clone().sub(P(a)).applyQuaternion(inv(a)), r: inv(a).multiply(rest[b].q) });
+  for (const f of FING) {
+    const n = CH.map(c => `${f}-finger-${c}`), L = [];
+    for (let k = 1; k < 5; k++) {
+      const lk = link(n[k - 1], n[k]);
+      if (k < 4) { const d = P(n[k + 1]).clone().sub(P(n[k])).normalize(); lk.a = local(n[k], new V3().crossVectors(d, P0)); }
+      if (k === 1) lk.b = local(n[1], P0);
+      L.push(lk);
+    }
+    const dir = P(n[4]).clone().sub(P(n[3])).normalize(), pal = P0.clone().addScaledVector(dir, -P0.dot(dir)).normalize();
+    K[f] = { n, L, c: dir.multiplyScalar(0.85 * HS).addScaledVector(pal, 0.32 * HS).applyQuaternion(inv(n[3])) };
+  }
+  const dT = P(TCH[2]).clone().sub(P(TCH[1])).normalize();
+  Nt = P('index-finger-phalanx-intermediate').clone().sub(P(TCH[2])); Nt.addScaledVector(dT, -Nt.dot(dT)).normalize();
+  const t0 = link('wrist', TCH[0]), d0 = P(TCH[1]).clone().sub(P(TCH[0])).normalize();
+  const N0 = Nt.clone().addScaledVector(d0, -Nt.dot(d0)).normalize(), A0 = new V3().crossVectors(d0, N0);
+  t0.e = [local(TCH[0], A0), local(TCH[0], N0), local(TCH[0], d0)];
+  TL = [t0];
+  for (let k = 1; k < 4; k++) {
+    const lk = link(TCH[k - 1], TCH[k]);
+    if (k < 3) { const d = P(TCH[k + 1]).clone().sub(P(TCH[k])).normalize(); lk.a = local(TCH[k], new V3().crossVectors(d, Nt)); }
+    TL.push(lk);
+  }
+  const tdir = P(TCH[3]).clone().sub(P(TCH[2])).normalize(), pad = Nt.clone().addScaledVector(tdir, -Nt.dot(tdir)).normalize();
+  K.thumb = { c: tdir.multiplyScalar(0.45 * HS).addScaledVector(pad, 0.72 * HS).applyQuaternion(inv(TCH[2])) };
+  // the hand's starting orientation: fingers point up past the neck, thumb side toward the headstock
+  const Fb = FWD.clone();
+  const Tb = SIDE.clone(); Tb.addScaledVector(Fb, -Tb.dot(Fb)).normalize();
+  const Pb = new V3().crossVectors(Fb, Tb);
+  const Mr = new THREE.Matrix4().makeBasis(F0, T0, P0), Mb = new THREE.Matrix4().makeBasis(Fb, Tb, Pb);
+  Rbase = new Q().setFromRotationMatrix(Mb.multiply(Mr.transpose()));
+}
+
+function rootQ(x) { return qRot(new V3(x[3], x[4], x[5])).multiply(Rbase); }
+function fk(x) {
+  const o = {}, R = rootQ(x), t = new V3(x[0], x[1], x[2]);
+  const rigid = n => (o[n] = { p: P(n).clone().applyQuaternion(R).add(t), q: R.clone().multiply(rest[n].q) });
+  const step = (par, lk, jq) => { const q = par.q.clone().multiply(lk.r); if (jq) q.multiply(jq); return (o[lk.name] = { p: lk.l.clone().applyQuaternion(par.q).add(par.p), q }); };
+  rigid('wrist');
+  for (const f of FING) {
+    const k = K[f], i = FIDX[f], ang = [x[i + 1], x[i + 2], x[i + 2] * DIPK];
+    let par = rigid(k.n[0]);
+    k.L.forEach((lk, j) => {
+      let jq = null;
+      if (j < 3) { jq = qAxis(lk.a, ang[j]); if (j === 0) jq = qAxis(lk.b, x[i]).multiply(jq); }
+      par = step(par, lk, jq);
+    });
+  }
+  let par = o.wrist;
+  TL.forEach((lk, j) => {
+    let jq = null;
+    if (j === 0) jq = qRot(lk.e[0].clone().multiplyScalar(x[18]).addScaledVector(lk.e[1], x[19]).addScaledVector(lk.e[2], x[20]));
+    else if (j < 3) jq = qAxis(lk.a, x[20 + j]);
+    par = step(par, lk, jq);
+  });
+  return o;
+}
+const contact = (o, f) => o[`${f}-finger-tip`].p.clone().add(K[f].c.clone().applyQuaternion(o[`${f}-finger-phalanx-distal`].q));
+const thumbContact = o => o['thumb-tip'].p.clone().add(K.thumb.c.clone().applyQuaternion(o['thumb-phalanx-distal'].q));
+
+// signed distance (cm) from a point to the neck, treating the string layer as solid
+function neckSDF(p) {
+  if (p.x > 1.2 || p.x < BOARD_END) return 99;
+  const hw = halfW(p.x), top = strZ(p.x) + 0.08;
+  if (p.z >= -BT) {
+    const dy = Math.abs(p.y) - hw, dz = p.z - top;
+    return (dy > 0 || dz > 0) ? Math.hypot(Math.max(dy, 0), Math.max(dz, 0)) : Math.max(dy, dz);
+  }
+  const d = backD(p.x), k = Math.hypot(p.y / hw, (p.z + BT) / d);
+  return (k - 1) * Math.min(hw, d);
+}
+
+// limits [lo, hi] and gentle preferences [pref, weight] for each pose number
+const LIM = [];
+for (const f of FING) {
+  const i = FIDX[f], pk = f === 'pinky';
+  LIM[i] = [-0.4, 0.4, pk ? -0.12 : 0, 0.6];
+  LIM[i + 1] = [-0.6, 1.65, pk ? 0.8 : 0.2, pk ? 0.3 : 0.12];
+  LIM[i + 2] = [0, 1.9, pk ? 1.1 : 1.0, pk ? 0.3 : 0.12];
+}
+LIM[3] = LIM[4] = LIM[5] = [-1.6, 1.6, 0, 0.8];
+LIM[18] = LIM[19] = LIM[20] = [-1.4, 1.4, 0, 0.25];
+LIM[21] = [-0.4, 1.1, 0.2, 0.3]; LIM[22] = [-0.5, 1.4, 0.15, 0.3];
+
+const THUMB_DIR = new V3(0.3, 1, 0).normalize();
+const FWD = new V3(0.15, 0.9, 0.4).normalize(), SIDE = new V3(1, -0.05, -0.15).normalize();
+const FOREARM = new V3(-0.55, -0.72, -0.42).normalize();   // from the wrist toward the elbow
+const W = { fwd: 4, side: 4, thumb: 2.5, tdir: 2, knuckle: 2.5 };
+
+function samples(o, f, pressing) {
+  const n = K[f].n, out = [];
+  const seg = (a, b, fr, r) => { for (const u of fr) out.push([o[a].p.clone().lerp(o[b].p, u), r * HS]); };
+  seg(n[0], n[1], [0.5, 1], 1.05);
+  seg(n[1], n[2], [0.35, 0.7, 1], 0.95);
+  seg(n[2], n[3], [0.5, 1], 0.8);
+  seg(n[3], n[4], [pressing ? 0.2 : 0.6], 0.65);
+  return out;
+}
+function residuals(x, opt) {
+  const o = fk(x), r = [];
+  const push3 = (a, b, w) => r.push(w * (a.x - b.x), w * (a.y - b.y), w * (a.z - b.z));
+  for (const f of ['index', 'middle', 'ring']) {
+    if (!opt.fingers.includes(f)) continue;
+    const goal = opt.goal[f];
+    push3(contact(o, f), goal, 8);
+    push3(o[`${f}-finger-phalanx-distal`].p, goal.clone().add(new V3(0, -0.75, 2.05).multiplyScalar(HS)), 1.1);
+  }
+  if (opt.whole) {
+    push3(contact(o, 'pinky'), opt.pinkyT, 1.4);
+    push3(thumbContact(o), opt.thumbT, W.thumb);
+    const td = o['thumb-tip'].p.clone().sub(o['thumb-phalanx-distal'].p).normalize();
+    push3(td, THUMB_DIR, W.tdir);
+    const R = rootQ(x);
+    push3(F0.clone().applyQuaternion(R), FWD, W.fwd);
+    push3(o['middle-finger-phalanx-proximal'].p, opt.knuckle, W.knuckle);
+    push3(T0.clone().applyQuaternion(R), SIDE, W.side);
+  }
+  const pts = [];
+  for (const f of FING) if (opt.whole || opt.fingers.includes(f)) pts.push(...samples(o, f, !!opt.goal[f]));
+  if (opt.whole && opt.thumbHits !== false) {
+    pts.push([o.wrist.p, 1.8 * HS], [o['middle-finger-metacarpal'].p.clone().lerp(o['middle-finger-phalanx-proximal'].p, 0.5), 1.5 * HS]);
+    const T = TCH.map(n => o[n].p);
+    pts.push([T[0].clone().lerp(T[1], 0.5), 1.05 * HS], [T[1], 0.95 * HS], [T[1].clone().lerp(T[2], 0.5), 0.85 * HS], [T[2], 0.8 * HS], [T[2].clone().lerp(T[3], 0.4), 0.7 * HS]);
+  }
+  for (const [p, rad] of pts) r.push(10 * Math.max(0, rad - neckSDF(p)));
+  if (opt.whole && opt.sep) { // neighbouring fingers must not pass through each other
+    const seg = (f, j) => { const n = K[f].n; return [0.5, 1].map(u => o[n[j]].p.clone().lerp(o[n[j + 1]].p, u)); };
+    for (const [a, b] of [['index', 'middle'], ['middle', 'ring'], ['ring', 'pinky']]) {
+      for (const j of [1, 2]) {
+        const pa = seg(a, j), pb = seg(b, j), need = (j === 1 ? 1.75 : 1.5) * HS;
+        for (const p of pa) for (const q of pb) r.push(6 * Math.max(0, need - p.distanceTo(q)));
+      }
+    }
+  }
+  for (let i = 0; i < x.length; i++) {
+    const L = LIM[i]; if (!L || !opt.free.includes(i)) continue;
+    r.push(10 * (Math.max(0, L[0] - x[i]) + Math.max(0, x[i] - L[1])));
+    r.push(L[3] * (x[i] - L[2]));
+  }
+  return r;
+}
+function gauss(A, b) {
+  const n = b.length;
+  for (let c = 0; c < n; c++) {
+    let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]];
+    const d = A[c][c] || 1e-12;
+    for (let r = c + 1; r < n; r++) { const f = A[r][c] / d; if (!f) continue; for (let k = c; k < n; k++) A[r][k] -= f * A[c][k]; b[r] -= f * b[c]; }
+  }
+  const x = new Array(n).fill(0);
+  for (let r = n - 1; r >= 0; r--) { let s = b[r]; for (let k = r + 1; k < n; k++) s -= A[r][k] * x[k]; x[r] = s / (A[r][r] || 1e-12); }
+  return x;
+}
+function solve(x0, opt, iters) {
+  const free = opt.free, n = free.length, h = 1e-4;
+  let x = x0.slice(), r = residuals(x, opt), cost = r.reduce((s, v) => s + v * v, 0), lam = 1e-2;
+  for (let it = 0; it < iters; it++) {
+    const m = r.length, J = [];
+    for (const k of free) { const xp = x.slice(); xp[k] += h; const rp = residuals(xp, opt); J.push(rp.map((v, i) => (v - r[i]) / h)); }
+    const A = J.map(a => J.map(b => { let s = 0; for (let i = 0; i < m; i++) s += a[i] * b[i]; return s; }));
+    const g = J.map(a => { let s = 0; for (let i = 0; i < m; i++) s += a[i] * r[i]; return -s; });
+    let ok = false;
+    for (let tries = 0; tries < 10 && !ok; tries++) {
+      const d = gauss(A.map((row, i) => row.map((v, j) => i === j ? v * (1 + lam) + 1e-6 : v)), g.slice());
+      const xn = x.slice(); free.forEach((k, j) => { xn[k] += d[j]; });
+      const rn = residuals(xn, opt), cn = rn.reduce((s, v) => s + v * v, 0);
+      if (cn < cost) { x = xn; r = rn; ok = cost - cn > 1e-9; cost = cn; lam = Math.max(lam / 3, 1e-7); if (!ok) break; } else lam *= 4;
+    }
+    if (!ok) break;
+  }
+  return x;
+}
+
+
+/* ---------- a pose for each chord ---------- */
+const POSES = {"G":{"pressed":[-8.80468,-6.02521,-3.43586,-0.00931,0.08833,0.1391,0.12592,-0.58154,1.33495,-0.02912,-0.23843,1.18095,0.49634,-0.5465,1.75536,-0.21737,-0.69599,1.30075,0.87447,0.27484,-0.64732,-0.40262,-0.14358],"lifted":[-8.80468,-6.02521,-3.43586,-0.00931,0.08833,0.1391,0.00144,-0.98688,1.26355,-0.12605,-0.66767,1.26524,0.28078,-1.22141,1.78069,-0.21737,-0.69599,1.30075,0.87447,0.27484,-0.64732,-0.40262,-0.14358]},"C":{"pressed":[-6.34567,-5.57061,-3.57733,0.09827,-0.05139,0.04494,0.48579,-0.64348,1.72814,0.07699,-0.28174,1.52688,-0.0718,-0.14926,1.06066,-0.46683,-0.67165,0.91393,0.23866,0.344,-0.37404,0.73444,-0.50285],"lifted":[-6.34567,-5.57061,-3.57733,0.09827,-0.05139,0.04494,0.35522,-1.23228,1.6259,0.02168,-0.81752,1.59365,-0.0818,-0.5997,1.1343,-0.46683,-0.67165,0.91393,0.23866,0.344,-0.37404,0.73444,-0.50285]},"D":{"pressed":[-6.73399,-5.75239,-3.09799,-0.04737,-0.00362,0.09222,-0.45131,-0.61439,1.65357,0.28482,-0.28892,2.04537,-0.14621,-0.41818,1.65609,-0.46914,-0.69016,1.08886,0.29554,0.19014,-0.57366,0.72625,-0.50288],"lifted":[-6.73399,-5.75239,-3.09799,-0.04737,-0.00362,0.09222,-0.49375,-1.18534,1.58164,0.06305,-1.18696,2.13845,-0.21629,-1.07913,1.71338,-0.46914,-0.69016,1.08886,0.29554,0.19014,-0.57366,0.72625,-0.50288]}}; // worked out by solveChord() when the lesson was built
+const FINGERS3 = ['index', 'middle', 'ring'];
+function goals(name) { const g = {}; for (const f in CHORDS[name].press) g[f] = target(...CHORDS[name].press[f]); return g; }
+function solveChord(name, tw) {
+  tw = Object.assign({ kx: -0.4, ky: -3.6, kz: 1.1, tx: 1.0, ty: -0.5, py: -0.9, pz: 2.3, sep: true }, (CHORDS[name].tweak || {}), tw || {});
+  const goal = goals(name), gx = Object.values(goal).map(v => v.x), mx = gx.reduce((a, b) => a + b, 0) / gx.length;
+  const knuckle = new V3(mx + tw.kx, tw.ky, tw.kz), tx = knuckle.x + tw.tx, thumbT = new V3(tx, tw.ty, zBack(tx, tw.ty));
+  const maxN = Math.max(...Object.values(CHORDS[name].press).map(p => p[1])), px = fretX(maxN + 1) + 0.4;
+  const base = { knuckle, thumbT, pinkyT: new V3(px, strY(1, px) + tw.py, tw.pz) };
+  const x = new Array(23).fill(0);
+  for (const f of FING) { x[FIDX[f] + 1] = 0.8; x[FIDX[f] + 2] = 1.1; }
+  x[21] = 0.2; x[22] = 0.2;
+  const t = knuckle.clone().sub(P('middle-finger-phalanx-proximal').clone().applyQuaternion(rootQ(x)));
+  x[0] = t.x; x[1] = t.y; x[2] = t.z;
+  const all = [...Array(23).keys()], o = extra => Object.assign({ whole: true, fingers: FINGERS3, goal, free: all }, base, extra);
+  // the thumb may pass through the neck while the solver finds its way behind it; collisions come in last
+  let xs = solve(x, o({ fingers: [], goal: {}, thumbHits: false }), 60);
+  xs = solve(xs, o({ thumbHits: false }), 160);
+  xs = solve(xs, o({}), 120);
+  if (tw.sep) xs = solve(xs, o({ sep: true }), 160);
+  // last touch: each pressing finger alone settles its tip on the target, the rest of the hand stays put
+  for (const f of FINGERS3) {
+    const i = FIDX[f], g = {}; g[f] = goal[f];
+    xs = solve(xs, Object.assign({ whole: false, fingers: [f], goal: g, free: [i, i + 1, i + 2] }, base), 60);
+  }
+  const lifted = xs.slice();
+  for (const f of FINGERS3) {
+    const i = FIDX[f], g = {}; g[f] = goal[f].clone().add(new V3(0, -0.6, 2.4));
+    const r = solve(xs, Object.assign({ whole: false, fingers: [f], goal: g, free: [i, i + 1, i + 2] }, base), 80);
+    for (let k = 0; k < 3; k++) lifted[i + k] = r[i + k];
+  }
+  const ok = fk(xs), err = {};
+  for (const f of FINGERS3) err[f] = +contact(ok, f).distanceTo(goal[f]).toFixed(3);
+  err.thumb = +thumbContact(ok).distanceTo(thumbT).toFixed(3);
+  return { pressed: xs, lifted, err };
+}
+
+function applyPose(x) {
+  const o = fk(x), s = 1 / (100 * HS);
+  for (const n in o) { const b = bones[n]; b.position.copy(o[n].p).multiplyScalar(s); b.quaternion.copy(o[n].q); }
+}
+
+// Loop subdivision of the skinned hand, welding seam vertices so the surface stays closed
+function subdivide(geo) {
+  const P = geo.attributes.position, UV = geo.attributes.uv, SI = geo.attributes.skinIndex, SW = geo.attributes.skinWeight;
+  const GET = ['getX', 'getY', 'getZ', 'getW'], idx = geo.index.array, n = P.count;
+  const canon = new Int32Array(n), map = new Map(), cpos = [];
+  for (let i = 0; i < n; i++) {
+    const k = [P.getX(i), P.getY(i), P.getZ(i)].map(v => Math.round(v * 1e5)).join();
+    let c = map.get(k); if (c === undefined) { c = cpos.length; map.set(k, c); cpos.push(new V3().fromBufferAttribute(P, i)); }
+    canon[i] = c;
+  }
+  const nc = cpos.length, ek = (a, b) => a < b ? a * 131072 + b : b * 131072 + a;
+  const edges = new Map(), nbr = Array.from({ length: nc }, () => new Set());
+  for (let t = 0; t < idx.length; t += 3) {
+    const c = [canon[idx[t]], canon[idx[t + 1]], canon[idx[t + 2]]];
+    for (let e = 0; e < 3; e++) {
+      const a = c[e], b = c[(e + 1) % 3], k = ek(a, b);
+      let E = edges.get(k); if (!E) edges.set(k, E = { a, b, opp: [], id: edges.size });
+      E.opp.push(c[(e + 2) % 3]); nbr[a].add(b); nbr[b].add(a);
+    }
+  }
+  const bnd = new Array(nc).fill(false);
+  for (const E of edges.values()) if (E.opp.length !== 2) bnd[E.a] = bnd[E.b] = true;
+  const even = cpos.map((p, c) => {
+    if (bnd[c]) return p.clone();
+    const N = [...nbr[c]], m = N.length, beta = m === 3 ? 3 / 16 : 3 / (8 * m), sum = new V3();
+    N.forEach(q => sum.add(cpos[q]));
+    return p.clone().multiplyScalar(1 - m * beta).addScaledVector(sum, beta);
+  });
+  const odd = new Map();
+  for (const [k, E] of edges) {
+    const p = cpos[E.a].clone().add(cpos[E.b]);
+    if (E.opp.length === 2) p.multiplyScalar(3 / 8).addScaledVector(cpos[E.opp[0]].clone().add(cpos[E.opp[1]]), 1 / 8); else p.multiplyScalar(0.5);
+    odd.set(k, p);
+  }
+  const pos = [], uv = [], si = [], sw = [], cid = [];
+  const wts = i => { const m = {}; for (let k = 0; k < 4; k++) { const w = SW[GET[k]](i); if (w > 0) m[SI[GET[k]](i)] = (m[SI[GET[k]](i)] || 0) + w; } return m; };
+  for (let i = 0; i < n; i++) {
+    const p = even[canon[i]]; pos.push(p.x, p.y, p.z); uv.push(UV.getX(i), UV.getY(i));
+    for (let k = 0; k < 4; k++) { si.push(SI[GET[k]](i)); sw.push(SW[GET[k]](i)); }
+    cid.push(canon[i]);
+  }
+  const vEdge = new Map();
+  const mid = (i, j) => {
+    const key = i < j ? i * 131072 + j : j * 131072 + i; let v = vEdge.get(key); if (v !== undefined) return v;
+    v = pos.length / 3; const ck = ek(canon[i], canon[j]), p = odd.get(ck);
+    pos.push(p.x, p.y, p.z); uv.push((UV.getX(i) + UV.getX(j)) / 2, (UV.getY(i) + UV.getY(j)) / 2);
+    const m = {}, wi = wts(i), wj = wts(j);
+    for (const b in wi) m[b] = (m[b] || 0) + wi[b] / 2; for (const b in wj) m[b] = (m[b] || 0) + wj[b] / 2;
+    const top = Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 4), tot = top.reduce((s, e) => s + e[1], 0);
+    for (let k = 0; k < 4; k++) { si.push(top[k] ? +top[k][0] : 0); sw.push(top[k] ? top[k][1] / tot : 0); }
+    cid.push(nc + edges.get(ck).id); vEdge.set(key, v); return v;
+  };
+  const ni = [];
+  for (let t = 0; t < idx.length; t += 3) {
+    const a = idx[t], b = idx[t + 1], c = idx[t + 2], ab = mid(a, b), bc = mid(b, c), ca = mid(c, a);
+    ni.push(a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca);
+  }
+  const acc = new Float32Array((nc + edges.size) * 3), A = new V3(), B = new V3(), C = new V3();
+  for (let t = 0; t < ni.length; t += 3) {
+    A.fromArray(pos, ni[t] * 3); B.fromArray(pos, ni[t + 1] * 3); C.fromArray(pos, ni[t + 2] * 3);
+    const fn = B.sub(A).cross(C.sub(A));
+    for (let q = 0; q < 3; q++) { const c = cid[ni[t + q]] * 3; acc[c] += fn.x; acc[c + 1] += fn.y; acc[c + 2] += fn.z; }
+  }
+  const nor = [];
+  for (let v = 0; v < pos.length / 3; v++) { const c = cid[v] * 3, l = Math.hypot(acc[c], acc[c + 1], acc[c + 2]) || 1; nor.push(acc[c] / l, acc[c + 1] / l, acc[c + 2] / l); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
+  g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4)); g.setIndex(ni);
+  return g;
+}
+
+// gentle colour variation: warmer fingertips and knuckles, lighter palm
+function tint(mesh) {
+  const g = mesh.geometry, pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, names = mesh.skeleton.bones.map(b => b.name);
+  const GET = ['getX', 'getY', 'getZ', 'getW'], col = [], v = new V3(), pm = n => rest[n].pm;
+  const centre = pm('middle-finger-metacarpal').clone().lerp(pm('wrist'), 0.4);
+  for (let i = 0; i < pos.count; i++) {
+    let tip = 0, knuck = 0;
+    for (let k = 0; k < 4; k++) { const n = names[si[GET[k]](i)], w = sw[GET[k]](i); if (/distal|tip/.test(n)) tip += w; if (/proximal/.test(n)) knuck += w * 0.5; }
+    v.fromBufferAttribute(pos, i);
+    const palm = clamp((v.clone().sub(centre).dot(P0)) / 0.01, 0, 1);
+    const r = 0.93 + 0.07 * palm, gg = r - 0.07 * tip - 0.03 * knuck, b = r - 0.09 * tip - 0.04 * knuck;
+    col.push(r, gg, b);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); skinMat.vertexColors = true;
+}
+
+// nails and sleeve are built in the model's rest space, then pinned to a bone
+function pin(boneName, obj) {
+  const b = bones[boneName], g = new THREE.Group();
+  const m = new THREE.Matrix4().compose(rest[boneName].pm, rest[boneName].q, new V3(1, 1, 1)).invert();
+  m.decompose(g.position, g.quaternion, g.scale); g.add(obj); b.add(g);
+}
+function addNailsAndSleeve(mesh) {
+  const geo = mesh.geometry, pos = geo.attributes.position, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight;
+  const boneNames = mesh.skeleton.bones.map(b => b.name), dom = [], GET = ['getX', 'getY', 'getZ', 'getW'];
+  for (let i = 0; i < pos.count; i++) {
+    let best = 0, bw = -1; for (let k = 0; k < 4; k++) { const g = GET[k], w = sw[g](i); if (w > bw) { bw = w; best = si[g](i); } }
+    dom.push(boneNames[best]);
+  }
+  const v = new V3(), pm = n => rest[n].pm;
+  for (const f of ['thumb', ...FING]) {
+    const pre = f === 'thumb' ? 'thumb-' : `${f}-finger-`, dn = pre + 'phalanx-distal', tn = pre + 'tip';
+    const dir = pm(tn).clone().sub(pm(dn)).normalize();
+    const dors = (f === 'thumb' ? Nt : P0).clone().negate(); dors.addScaledVector(dir, -dors.dot(dir)).normalize();
+    const side = new V3().crossVectors(dir, dors);
+    const top = {}; // highest skin point (toward the nail side) per 1 mm step along the finger
+    for (let i = 0; i < pos.count; i++) {
+      if (dom[i] !== dn && dom[i] !== tn) continue;
+      v.fromBufferAttribute(pos, i).sub(pm(tn));
+      if (Math.abs(v.dot(side)) > 0.0025) continue;
+      const a = Math.round(v.dot(dir) * 1000), h = v.dot(dors);
+      if (top[a] === undefined || h > top[a]) top[a] = h;
+    }
+    const at = mm => { for (let d = 0; d < 4; d++) { if (top[mm + d] !== undefined) return top[mm + d]; if (top[mm - d] !== undefined) return top[mm - d]; } return 0.006; };
+    const big = f === 'thumb', ac = big ? 3 : 3.5, h0 = at(Math.round(ac - 4)), h1 = at(Math.round(ac + 4));
+    const len = dir.clone().addScaledVector(dors, (h1 - h0) / 0.008).normalize();
+    const up = dors.clone().addScaledVector(len, -dors.dot(len)).normalize(), across = new V3().crossVectors(len, up);
+    const c = pm(tn).clone().addScaledVector(dir, ac / 1000).addScaledVector(dors, at(Math.round(ac)) - 0.00025);
+    const nail = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 14), nailMat);
+    nail.scale.set(big ? 0.0052 : 0.0041, 0.0007, big ? 0.0063 : 0.0056);
+    nail.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(across, up, len.clone().negate()));
+    nail.position.copy(c); nail.castShadow = true;
+    pin(dn, nail);
+  }
+  // sleeve: starts a little over the end of the wrist and runs down the forearm
+  let amin = 1e9; const wr = pm('wrist');
+  for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).sub(wr); amin = Math.min(amin, v.dot(F0)); }
+  const a0 = amin + 0.013, cen = new V3(); let cnt = 0, eT = 0, eP = 0;
+  for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).sub(wr); if (Math.abs(v.dot(F0) - a0) < 0.003) { cen.add(v); cnt++; } }
+  cen.divideScalar(Math.max(cnt, 1));
+  for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).sub(wr); if (Math.abs(v.dot(F0) - a0) < 0.003) { const w = v.clone().sub(cen); eT = Math.max(eT, Math.abs(w.dot(T0))); eP = Math.max(eP, Math.abs(w.dot(P0))); } }
+  cen.add(wr);
+  const NR = 14, NA = 40, Lm = 0.32, sp = [], suv = [], sidx = [];
+  for (let i = 0; i <= NR; i++) {
+    const u = i / NR, a = eT + 0.0055 + 0.016 * u, b = eP + 0.0055 + 0.02 * u;
+    for (let j = 0; j <= NA; j++) {
+      const th = 2 * Math.PI * j / NA;
+      const p = cen.clone().addScaledVector(F0, -Lm * u).addScaledVector(T0, a * Math.cos(th)).addScaledVector(P0, b * Math.sin(th));
+      sp.push(p.x, p.y, p.z); suv.push(j / NA * 2, u * 4);
+    }
+  }
+  for (let i = 0; i < NR; i++) for (let j = 0; j < NA; j++) { const a = i * (NA + 1) + j, b = a + NA + 1; sidx.push(a, b, a + 1, b, b + 1, a + 1); }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sg.setAttribute('uv', new THREE.Float32BufferAttribute(suv, 2)); sg.setIndex(sidx); sg.computeVertexNormals();
+  const sleeve = new THREE.Mesh(sg, sleeveMat); sleeve.castShadow = sleeve.receiveShadow = true;
+  // rolled edge of the cuff
+  const cuffGeo = new THREE.BufferGeometry(), cp = [], ci = [], RT = 48, RS = 10, tr = 0.0028;
+  for (let j = 0; j <= RT; j++) {
+    const th = 2 * Math.PI * j / RT, ca = Math.cos(th), sa = Math.sin(th);
+    const ctr = cen.clone().addScaledVector(T0, (eT + 0.0058) * ca).addScaledVector(P0, (eP + 0.0058) * sa);
+    const out = T0.clone().multiplyScalar(ca * (eP + 0.004)).addScaledVector(P0, sa * (eT + 0.004)).normalize();
+    for (let k = 0; k <= RS; k++) { const ph = 2 * Math.PI * k / RS; const p = ctr.clone().addScaledVector(out, tr * Math.cos(ph)).addScaledVector(F0, tr * Math.sin(ph)); cp.push(p.x, p.y, p.z); }
+  }
+  for (let j = 0; j < RT; j++) for (let k = 0; k < RS; k++) { const a = j * (RS + 1) + k, b = a + RS + 1; ci.push(a, b, a + 1, b, b + 1, a + 1); }
+  cuffGeo.setAttribute('position', new THREE.Float32BufferAttribute(cp, 3)); cuffGeo.setIndex(ci); cuffGeo.computeVertexNormals();
+  const rim2 = new THREE.Mesh(cuffGeo, sleeveMat); rim2.castShadow = true;
+  const pivot = new THREE.Group(); pivot.position.copy(cen);
+  sg.translate(-cen.x, -cen.y, -cen.z); cuffGeo.translate(-cen.x, -cen.y, -cen.z);
+  pivot.add(sleeve, rim2); pin('wrist', pivot); sleevePivot = pivot;
+  const R = rootQ(pressedX), along = FOREARM.clone().applyQuaternion(R.clone().invert());
+  pivot.quaternion.setFromUnitVectors(F0.clone().negate(), along.normalize());
+}
+
+
+/* ---------- moving the hand: a queue of moves between whole-hand poses ---------- */
+let poses = POSES, curX = null, seg = null, queue = [], sleevePivot = null, cur = 'G';
+const ease = u => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+const endX = () => queue.length ? queue[queue.length - 1].x : seg ? seg.to : curX;
+function moveTo(x, dur, onStart) { queue.push({ x: x.slice(), dur, onStart }); }
+function withFinger(base, name, f, lifted) {
+  const x = base.slice(), src = poses[name][lifted ? 'lifted' : 'pressed'], i = FIDX[f];
+  for (let k = 0; k < 3; k++) x[i + k] = src[i + k];
+  return x;
+}
+function showPose(x) {
+  applyPose(x);
+  if (sleevePivot) sleevePivot.quaternion.setFromUnitVectors(F0.clone().negate(), FOREARM.clone().applyQuaternion(rootQ(x).invert()).normalize());
+}
+let SPEED = 0.75;
+const slow = () => 0.75 / SPEED;
+function place(name, f, ping) {
+  moveTo(withFinger(endX(), name, f), 700 * slow(), () => { activeFinger(f); if (ping) setTimeout(() => pingString(name, CHORDS[name].press[f][0]), 520 * slow()); });
+}
+function lift() { moveTo(poses[cur].lifted, 450 * slow()); }
+function moveLead(to, ping) {
+  const lead = CHORDS[to].order[0];
+  moveTo(withFinger(poses[to].lifted, to, lead), 950 * slow(), () => { setChord(to); activeFinger(lead); if (ping) setTimeout(() => pingString(to, CHORDS[to].press[lead][0]), 760 * slow()); });
+}
+function changeFast(a, b, beat) {
+  const lead = CHORDS[b].order[0];
+  moveTo(poses[a].lifted, beat * 0.25);
+  moveTo(withFinger(poses[b].lifted, b, lead), beat * 0.45, () => setChord(b));
+  moveTo(poses[b].pressed, beat * 0.3);
+}
+function snapTo(name, pressed) {
+  queue = []; seg = null; setChord(name); activeFinger(null);
+  moveTo(poses[name][pressed ? 'pressed' : 'lifted'], 500);
+}
+function pingString(name, s) {
+  const c = ac(), n = fretOf(name, s), st = strings[s];
+  if (c && c.state === 'running') pluck(CHORDS[name].notes[s], c.currentTime + 0.02, 0.55);
+  st.amp = 0.05; st.len = n ? st.L * (SL + fretX(n)) / SL : st.L;
+}
+
+/* ---------- chord diagram (2D) kept in step with the hand ---------- */
+const box = $('#box'), boxText = $('#boxText'), badge = $('#badge');
+let hl = null;
+function drawBox() {
+  const ch = CHORDS[cur], X = s => 25 + (6 - s) * 20, Y = n => 38 + (n - 0.5) * 36;
+  let h = `<rect x="25" y="34" width="100" height="6" rx="2" fill="#f2e3c4"/>`;
+  for (let k = 1; k <= 4; k++) h += `<line x1="25" x2="125" y1="${38 + k * 36}" y2="${38 + k * 36}" stroke="#56627a" stroke-width="2"/>`;
+  for (let s = 1; s <= 6; s++) h += `<line x1="${X(s)}" x2="${X(s)}" y1="38" y2="182" stroke="#b9b2a4" stroke-width="${1 + (s - 1) * 0.35}"/>`;
+  for (let s = 1; s <= 6; s++) {
+    if (ch.mute.includes(s)) h += `<text x="${X(s)}" y="25" text-anchor="middle" font-size="18" font-weight="700" fill="#d8d0c0" font-family="Barlow, sans-serif">×</text>`;
+    else if (!fretOf(cur, s)) h += `<circle cx="${X(s)}" cy="19" r="6" fill="none" stroke="#f2e3c4" stroke-width="2.5"/>`;
+  }
+  for (const f in ch.press) {
+    const [s, n] = ch.press[f], on = f === hl;
+    h += `<circle cx="${X(s)}" cy="${Y(n)}" r="11" fill="#ff6b4a"${on ? ' stroke="#f2e3c4" stroke-width="3"' : ''}/><text x="${X(s)}" y="${Y(n) + 5.5}" text-anchor="middle" font-size="16" font-weight="700" fill="#1b1010" font-family="Barlow, sans-serif">${NUM[f]}</text>`;
+  }
+  box.innerHTML = h;
+  box.setAttribute('aria-label', `${cur} chord diagram`);
+  const f = ch.press;
+  boxText.innerHTML = `<b style="font:700 30px/1 'Barlow Condensed',sans-serif;display:block;margin-bottom:4px">${cur}</b>` +
+    ch.order.map(k => `Finger&nbsp;${NUM[k]}: string&nbsp;${f[k][0]}, fret&nbsp;${f[k][1]}`).join('<br>') + `<br>${ch.text}`;
+}
+function setChord(name) { cur = name; badge.textContent = name; showMarks(name); drawBox(); }
+function activeFinger(f) { hl = f; for (const k in markers) markers[k].userData.active = k === f; drawBox(); }
+
+/* ---------- narration ---------- */
+const synth = window.speechSynthesis || null;
+let voiceOn = !!synth, voice = null, utter = null;
+const vBtn = $('#voice');
+if (!synth) { vBtn.textContent = 'No voice in this browser'; vBtn.disabled = true; vBtn.setAttribute('aria-pressed', 'false'); }
+function pickVoice() {
+  if (!synth) return;
+  const vs = synth.getVoices().filter(v => /^en/i.test(v.lang));
+  voice = vs.find(v => /natural/i.test(v.name)) || vs.find(v => /online|google/i.test(v.name)) || vs.find(v => /en[-_](US|GB)/i.test(v.lang)) || vs[0] || null;
+}
+if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; }
+function hush() { if (synth) synth.cancel(); }
+function speak(text, done) {
+  const plain = text.replace(/<[^>]+>/g, ''), words = plain.split(/\s+/).length;
+  const est = 500 + words * 340 * slow();
+  let fin = false, guard;
+  const end = () => { if (fin) return; fin = true; clearTimeout(guard); done(); };
+  if (voiceOn && synth) {
+    utter = new SpeechSynthesisUtterance(plain);
+    if (voice) utter.voice = voice;
+    utter.lang = voice ? voice.lang : 'en-US';
+    utter.rate = { 0.5: 0.85, 0.75: 0.95, 1: 1.05 }[SPEED];
+    const t0 = performance.now();
+    utter.onend = end;
+    // if the computer can't speak, keep the line up for as long as it takes to read
+    utter.onerror = () => { const left = est - (performance.now() - t0); clearTimeout(guard); if (left > 0) guard = setTimeout(end, left); else end(); };
+    synth.speak(utter);
+    guard = setTimeout(end, est * 2 + 2500);
+  } else guard = setTimeout(end, est);
+}
+vBtn.addEventListener('click', () => {
+  voiceOn = !voiceOn; vBtn.setAttribute('aria-pressed', voiceOn); vBtn.textContent = voiceOn ? 'Voice on' : 'Voice off';
+  if (!voiceOn) hush();
+});
+
+/* ---------- the lesson ---------- */
+const capEl = $('#caption');
+const caption = h => { capEl.innerHTML = h; };
+const STEPS = [
+  { t: 'Make a G', d: 'Thumb behind the neck, then fingers 2, 1, 3.', setup: () => snapTo('G', false), lines: [
+    { say: 'We start with G. Rest your thumb on the back of the neck, and curve your fingers as if you were holding a ball.' },
+    { say: 'Middle finger: 6th string, 3rd fret.', run: () => place('G', 'middle', true) },
+    { say: 'Index finger: 5th string, 2nd fret.', run: () => place('G', 'index', true) },
+    { say: 'Ring finger: 1st string, 3rd fret.', run: () => place('G', 'ring', true) },
+  ] },
+  { t: 'Strum G', d: 'All six strings.', setup: () => snapTo('G', true), lines: [
+    { say: 'Strum all six strings, from the thickest down. That is G.', run: () => setTimeout(() => strum('G'), 400) },
+  ] },
+  { t: 'Change to C', d: 'Lift a little. Ring finger leads.', setup: () => snapTo('G', true), lines: [
+    { say: 'Now change to C. Lift your fingers just a little, and keep them close to the strings.', run: () => { activeFinger(null); lift(); } },
+    { say: 'Your ring finger leads. It moves to the 5th string, 3rd fret.', run: () => moveLead('C', true) },
+    { say: 'Middle finger: 4th string, 2nd fret.', run: () => place('C', 'middle', true) },
+    { say: 'Index finger: 2nd string, 1st fret.', run: () => place('C', 'index', true) },
+  ] },
+  { t: 'Strum C', d: 'Skip the 6th string.', setup: () => snapTo('C', true), lines: [
+    { say: 'Strum from the 5th string, and skip the thickest one. That is C.', run: () => setTimeout(() => strum('C'), 400) },
+  ] },
+  { t: 'Change to D', d: 'Index finger leads.', setup: () => snapTo('C', true), lines: [
+    { say: 'Now D. Lift, and let your index finger lead to the 3rd string, 2nd fret.', run: () => { activeFinger(null); lift(); moveLead('D', true); } },
+    { say: 'Ring finger: 2nd string, 3rd fret.', run: () => place('D', 'ring', true) },
+    { say: 'Middle finger: 1st string, 2nd fret.', run: () => place('D', 'middle', true) },
+  ] },
+  { t: 'Strum D', d: 'Four thinnest strings.', setup: () => snapTo('D', true), lines: [
+    { say: 'Strum only the four thinnest strings. That is D.', run: () => setTimeout(() => strum('D'), 400) },
+  ] },
+  { t: 'Loop the changes', d: 'G, C, D, G with a metronome.', setup: () => snapTo('G', true), lines: [
+    { say: 'Now loop them: G, C, D, and back to G. Four beats on each chord, and start changing on beat four. Listen for the count in.' },
+    { loop: true },
+    { say: 'Nice work. In the real app, the microphone listens while you play, and the next lesson unlocks once your changes are clean and on time.', run: () => activeFinger(null) },
+  ] },
+];
+const stepsEl = $('#steps');
+stepsEl.innerHTML = STEPS.map((s, i) => `<li><button data-i="${i}"><span class="n">${i + 1}</span><span><b>${s.t}</b><br><span style="color:var(--soft);font-size:14px">${s.d}</span></span></button></li>`).join('');
+const stepBtns = [...stepsEl.querySelectorAll('button')];
+let token = 0, stepI = 0, waits = [], loopTimer = 0, idleCbs = [];
+const playBtn = $('#play');
+function markStep(i) {
+  stepI = i;
+  stepBtns.forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.classList.toggle('done', k < i); });
+}
+const later = (ms, fn, my) => waits.push(setTimeout(() => { if (my === token) fn(); }, ms));
+function whenIdle(fn, my) { idleCbs.push({ fn, my }); }
+function stop() {
+  token++; hush(); waits.forEach(clearTimeout); waits = []; clearTimeout(loopTimer); idleCbs = [];
+  playBtn.textContent = stepI === 0 ? 'Play lesson' : 'Resume'; playBtn.setAttribute('aria-pressed', 'false');
+}
+function play(from) {
+  stop(); const my = token; ac();
+  playBtn.textContent = 'Pause'; playBtn.setAttribute('aria-pressed', 'true');
+  runStep(from, 0, my);
+}
+function runStep(i, li, my) {
+  if (my !== token) return;
+  if (i >= STEPS.length) { stop(); markStep(STEPS.length - 1); stepBtns[STEPS.length - 1].classList.add('done'); playBtn.textContent = 'Play again'; return; }
+  const s = STEPS[i];
+  if (li === 0) { markStep(i); s.setup(); }
+  if (li >= s.lines.length) { later(700, () => runStep(i + 1, 0, my), my); return; }
+  const ln = s.lines[li];
+  if (ln.loop) { practiceLoop(my, () => runStep(i, li + 1, my)); return; }
+  caption(ln.say);
+  if (ln.run) ln.run();
+  let spoke = false, still = false;
+  const go = () => { if (spoke && still) later(400, () => runStep(i, li + 1, my), my); };
+  speak(ln.say, () => { if (my !== token) return; spoke = true; go(); });
+  whenIdle(() => { still = true; go(); }, my);
+}
+const BPM = { 0.5: 40, 0.75: 50, 1: 60 };
+function practiceLoop(my, done) {
+  const beat = 60000 / BPM[SPEED], seq = ['G', 'C', 'D', 'G', 'C', 'D', 'G'];
+  let n = -4;                                   // four count-in clicks first
+  const dots = b => `<span class="beats">${[0, 1, 2, 3].map(k => `<i class="${k <= b ? 'on' : ''}"></i>`).join('')}</span>`;
+  const tick = () => {
+    if (my !== token) return;
+    if (n < 0) { click(n === -4); caption(`<span class="big">${n + 5}</span> Count in ${dots(n + 4)} <span>First chord: <b>G</b></span>`); }
+    else {
+      const bar = Math.floor(n / 4), b = n % 4, name = seq[bar], next = seq[bar + 1];
+      if (bar >= seq.length) { done(); return; }
+      click(b === 0);
+      if (b === 0) strum(name, 0, 0.8);
+      caption(`<span class="big">${name}</span> ${dots(b)} <span>${next ? (b === 3 ? `Change to <b>${next}</b> now` : `Next: ${next}`) : 'Let it ring'}</span>`);
+      if (b === 3 && next) changeFast(name, next, beat);
+    }
+    n++; loopTimer = setTimeout(tick, beat);
+  };
+  tick();
+}
+stepBtns.forEach(b => b.addEventListener('click', () => play(+b.dataset.i)));
+playBtn.addEventListener('click', () => {
+  if (playBtn.getAttribute('aria-pressed') === 'true') { stop(); caption('Paused. Press Resume to carry on from the start of this step, or pick any step.'); return; }
+  play(playBtn.textContent === 'Play again' ? 0 : stepI);
+});
+$('#back').addEventListener('click', () => play(Math.max(0, stepI - 1)));
+$('#next').addEventListener('click', () => play(Math.min(STEPS.length - 1, stepI + 1)));
+document.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => {
+  SPEED = +b.dataset.s;
+  document.querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', x === b));
+}));
+
+/* ---------- skin tones ---------- */
+const skinsEl = document.querySelector('.skins');
+SKINS.forEach((c, i) => {
+  const b = document.createElement('button'); b.style.background = c; b.setAttribute('aria-label', `Skin tone ${i + 1}`); b.setAttribute('aria-pressed', i === 1);
+  b.addEventListener('click', () => {
+    skinMat.color.set(c); nailMat.color.set(c).lerp(NAIL_TINT, 0.38);
+    skinsEl.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  });
+  skinsEl.appendChild(b);
+});
+nailMat.color.set(SKINS[1]).lerp(NAIL_TINT, 0.38);
+
+/* ---------- camera views ---------- */
+const VIEWS = {
+  angle: { p: [14, 9, 25], t: [-8.5, -1.2, 0.5] },
+  front: { p: [-7.5, -2, 47], t: [-7.5, -1, 0] },
+  player: { p: [12, -26, 30], t: [-7, 0, 0.5], turn: true },   // guitar turned so you look down over the top of the neck
+  close: { p: [5, 6, 13], t: [-8.5, -0.3, 1] },
+};
+let camTween = null;
+const TURN = new Q().setFromAxisAngle(new V3(0, 0, 1), Math.PI);
+function setView(name, instant) {
+  const v = VIEWS[name], wq = v.turn ? TURN.clone() : new Q();
+  const t = new V3(...v.t).applyQuaternion(wq), off = new V3(...v.p).sub(new V3(...v.t));
+  off.multiplyScalar(Math.max(1, 1.35 / camera.aspect));
+  const to = { p: t.clone().add(off), t, q: wq };
+  if (instant || reduce) { camera.position.copy(to.p); controls.target.copy(to.t); world.quaternion.copy(wq); camTween = null; }
+  else camTween = { from: { p: camera.position.clone(), t: controls.target.clone(), q: world.quaternion.clone() }, to, t0: performance.now(), dur: 1000 };
+  document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === name));
+}
+document.querySelectorAll('#views button').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
+
+function resize() {
+  const w = view.clientWidth, h = view.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+const ro = new ResizeObserver(resize); ro.observe(view); resize();
+setView('angle', true);
+
+/* ---------- frame loop ---------- */
+let ready = false, last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (ready) {
+    if (!seg && queue.length) {
+      const q = queue.shift(); seg = { from: curX.slice(), to: q.x, t0: now, dur: reduce ? 1 : q.dur };
+      if (q.onStart) q.onStart();
+    }
+    if (seg) {
+      const u = clamp((now - seg.t0) / seg.dur, 0, 1), e = ease(u);
+      for (let i = 0; i < curX.length; i++) curX[i] = seg.from[i] + (seg.to[i] - seg.from[i]) * e;
+      showPose(curX);
+      if (u >= 1) seg = null;
+    }
+    if (!seg && !queue.length && idleCbs.length) { const cbs = idleCbs; idleCbs = []; cbs.forEach(c => { if (c.my === token) c.fn(); }); }
+  }
+  for (const s in strings) {
+    const st = strings[s], u = st.mat.userData.u;
+    if (st.amp > 0.0004) {
+      st.amp *= Math.exp(-dt / 0.55); u.uAmp.value = st.amp; u.uPh.value += 2.35; u.uLen.value = st.len || st.L;
+    } else u.uAmp.value = 0;
+  }
+  for (const f in markers) {
+    const m = markers[f], on = m.userData.active;
+    m.scale.setScalar(on && !reduce ? 1 + 0.12 * Math.sin(now / 160) : 1);
+  }
+  if (camTween) {
+    const u = clamp((now - camTween.t0) / camTween.dur, 0, 1), e = ease(u);
+    camera.position.lerpVectors(camTween.from.p, camTween.to.p, e); controls.target.lerpVectors(camTween.from.t, camTween.to.t, e);
+    world.quaternion.slerpQuaternions(camTween.from.q, camTween.to.q, e);
+    if (u >= 1) camTween = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- load the hand ---------- */
+setChord('G');
+try {
+  const bin = Uint8Array.from(atob(window.HAND_GLB), ch => ch.charCodeAt(0)).buffer;
+  new THREE.GLTFLoader().parse(bin, '', gltf => {
+    try {
+      const root = gltf.scene; handGroup.add(root);
+      let mesh = null; root.traverse(o => { if (o.isSkinnedMesh) mesh = o; });
+      mesh.material = skinMat; mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true;
+      for (const b of mesh.skeleton.bones) { bones[b.name] = b; rest[b.name] = { p: b.position.clone().multiplyScalar(100 * HS), pm: b.position.clone(), q: b.quaternion.clone() }; }
+      buildKinematics();
+      const err = {};
+      if (!poses) { poses = {}; for (const c in CHORDS) { const r = solveChord(c); poses[c] = { pressed: r.pressed, lifted: r.lifted }; err[c] = r.err; } }
+      else for (const c in CHORDS) {
+        const o = fk(poses[c].pressed), g = goals(c); err[c] = {};
+        for (const f in g) err[c][f] = +contact(o, f).distanceTo(g[f]).toFixed(3);
+      }
+      pressedX = poses.G.pressed;
+      mesh.geometry = subdivide(subdivide(mesh.geometry));
+      tint(mesh);
+      addNailsAndSleeve(mesh);
+      curX = poses.G.lifted.slice(); showPose(curX);
+      window.__hand = { err, solveChord, applyX: x => { queue = []; seg = null; curX = x.slice(); showPose(curX); }, camera, controls, fk, contact, thumbContact, setView, snapTo, play, stop, get poses() { return poses; }, get cur() { return cur; }, get busy() { return !!seg || queue.length > 0; } };
+      window.__poses = JSON.stringify(poses, (k, v) => typeof v === 'number' ? +v.toFixed(5) : v);
+      ready = true; statusEl.hidden = true;
+      markStep(0);
+      // show the finished G straight away, one finger at a time, without sound
+      for (const f of CHORDS.G.order) place('G', f, false);
+      whenIdle(() => activeFinger(null), token);
+    } catch (e) { say('The hand could not be posed: ' + e.message); console.error(e); }
+  }, e => { say('The hand model could not be read.'); console.error(e); });
+} catch (e) { say('The hand model could not be read.'); console.error(e); }
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
