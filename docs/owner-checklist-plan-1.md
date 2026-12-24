@@ -23,11 +23,28 @@ Write down anything that looks or sounds wrong, even if it's small.
 - [ ] On the Chords page, press "Hear it" for G, C, D, Em, Am, A and E. Each sounds like a guitar
 
 ## Clips
-- [ ] Watch two clips of a real hand. The fingers match the dots, and half speed works
+The app shows a clip only after you've approved it, so these are still hidden. Watch each one and tell Claude
+yes or no, and the time where the fingers are clearest (for G, C and D, one time for each chord).
+
+| Clip | Shows | Link | Yes or no, and the time |
+|---|---|---|---|
+| gcd-1 | G, C, D | https://www.youtube.com/watch?v=VmlPWtmC1u4 |  |
+| gcd-2 | G, C, D | https://www.youtube.com/watch?v=_M90uZjB_Pk |  |
+| em-1 | Em | https://www.youtube.com/watch?v=jbwZsPkHgrc |  |
+| am-1 | Am | https://www.youtube.com/watch?v=qBr2cChakq8 |  |
+| em-am-1 | Em, Am | https://www.youtube.com/watch?v=hiBMkrOd03w |  |
+| a-1 | A | https://www.youtube.com/watch?v=n-hZ7z5oSWk |  |
+| a-2 | A | https://www.youtube.com/watch?v=KEGWYZtMEE4 |  |
+| e-1 | E | https://www.youtube.com/watch?v=mHxDRN3dXCU |  |
+| e-2 | E | https://www.youtube.com/watch?v=n1R2giaMouE |  |
+
+- [ ] After the approved clips are added and you've updated the app: play two on the Chords page. The fingers match
+  the dots, and half speed works
 
 ## Backups
 - [ ] Choose a backup folder in Settings, then back up now
 - [ ] Add a pretend person, then restore that backup. The pretend person is gone
+- [ ] Close the browser tab and open the app again. It asks who's playing
 - [ ] Restart the computer and open the app. Everyone is still there
 
 ## Updating
