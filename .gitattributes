@@ -1,0 +1,5 @@
+*.ps1 text eol=crlf
+*.ico binary
+*.mp3 binary
+server/guitar_lessons/web/** -text
+server/requirements.lock text eol=lf

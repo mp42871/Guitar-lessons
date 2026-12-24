@@ -1,17 +1,30 @@
 """Commands: python -m guitar_lessons <command>"""
 
 import argparse
+import logging
+import tempfile
+import traceback
 from datetime import datetime
+from pathlib import Path
 
 import uvicorn
 
-from . import backup, db, paths, profiles
+from . import backup, db, launch, paths, profiles
 from .app import HOST, PORT, create_app
 
 
 def serve() -> int:
-    app = create_app(paths.data_dir())
-    server = uvicorn.Server(uvicorn.Config(app, host=HOST, port=PORT, log_level="warning"))
+    data_dir = paths.data_dir()
+    logging.basicConfig(level=logging.WARNING, handlers=[launch.log_handler(data_dir)])
+    try:
+        app = create_app(data_dir)
+    except Exception:
+        logging.exception("The app couldn't open its data")
+        return 1
+    # log_config=None: with no console window there's nowhere to print
+    server = uvicorn.Server(
+        uvicorn.Config(app, host=HOST, port=PORT, log_config=None, access_log=False)
+    )
 
     def stop() -> None:
         server.should_exit = True
@@ -35,6 +48,20 @@ def reset_pin(name: str) -> int:
     return 1
 
 
+def check() -> int:
+    """Try this version on a copy of the data. The updater runs it before switching over."""
+    data_dir = paths.data_dir()
+    with tempfile.TemporaryDirectory(prefix="check-", dir=data_dir) as work:
+        try:
+            if (data_dir / db.FILE_NAME).exists():
+                backup.copy_database(data_dir, Path(work) / db.FILE_NAME)
+            create_app(Path(work))
+        except Exception:
+            traceback.print_exc()
+            return 1
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="guitar_lessons")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -42,7 +69,13 @@ def main(argv: list[str] | None = None) -> int:
     reset = commands.add_parser("reset-pin", help="remove a forgotten PIN")
     reset.add_argument("name")
     commands.add_parser("backup", help="save a backup now")
+    commands.add_parser("launch", help="start the app and open it in the browser")
+    commands.add_parser("check", help="test this version on a copy of the data")
     args = parser.parse_args(argv)
+    if args.command == "launch":
+        return launch.main()
+    if args.command == "check":
+        return check()
     if args.command == "backup":
         print(f"Saved {backup.run_now(paths.data_dir(), datetime.now())}")
         return 0

@@ -42,7 +42,7 @@ def create(data_dir: Path, dest: Path, now: datetime | None = None, prefix="guit
     now = now or datetime.now()
     with tempfile.TemporaryDirectory(prefix="backup-", dir=data_dir) as work:
         copy = Path(work) / db.FILE_NAME
-        _copy_database(data_dir, copy)
+        copy_database(data_dir, copy)
         partial = dest / f"{prefix}.{os.getpid()}.partial"
         try:
             with zipfile.ZipFile(partial, "w", zipfile.ZIP_DEFLATED) as z:
@@ -65,8 +65,10 @@ def create(data_dir: Path, dest: Path, now: datetime | None = None, prefix="guit
     return target
 
 
-def _copy_database(data_dir: Path, copy: Path) -> None:
-    with closing(db.connect(data_dir)) as source, closing(sqlite3.connect(copy)) as target:
+def copy_database(data_dir: Path, copy: Path) -> None:
+    # Opened without upgrading, so the original is left exactly as it is
+    original = sqlite3.connect(data_dir / db.FILE_NAME, timeout=10)
+    with closing(original) as source, closing(sqlite3.connect(copy)) as target:
         source.backup(target)
 
 
