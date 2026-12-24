@@ -13,7 +13,7 @@ A private guitar teacher app for one household. It runs on a Windows PC and is u
    ```
    powershell -ExecutionPolicy Bypass -File "$HOME\Downloads\install.ps1"
    ```
-3. If a GitHub window opens, sign in. That's needed because this project is private.
+3. If a GitHub window opens, sign in with the GitHub account that owns this project.
 4. Open **Guitar Lessons** from the desktop icon.
 
 To get a newer version later, open **Update Guitar Lessons** from the Start menu. It saves a backup first,
