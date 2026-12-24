@@ -5,6 +5,22 @@ A private guitar teacher app for one household. It runs on a Windows PC and is u
 - [Design](docs/superpowers/specs/2026-12-12-guitar-lessons-app-design.md)
 - [Stage 1 roadmap](docs/superpowers/plans/2026-12-24-stage-1-roadmap.md)
 
+## Installing on the home PC
+
+1. On GitHub, open `windows/install.ps1` and choose **Download raw file**.
+2. Open **PowerShell** from the Start menu, paste this and press Enter:
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "$HOME\Downloads\install.ps1"
+   ```
+3. If a GitHub window opens, sign in. That's needed because this project is private.
+4. Open **Guitar Lessons** from the desktop icon.
+
+To get a newer version later, open **Update Guitar Lessons** from the Start menu. It saves a backup first,
+and goes back to the version you had if anything goes wrong.
+
+Everyone's progress is kept in `%LOCALAPPDATA%\GuitarLessons\data`, away from the app itself.
+
 ## Working on the server
 
 ```
