@@ -5,7 +5,7 @@ from pathlib import Path
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 
-from . import __version__
+from . import __version__, db
 
 HOST = "127.0.0.1"
 PORT = 47821
@@ -26,6 +26,7 @@ CONTENT_SECURITY_POLICY = "; ".join(
 
 
 def create_app(data_dir: Path) -> FastAPI:
+    db.connect(data_dir).close()  # create or upgrade the database before the first request
     app = FastAPI(title="Guitar Lessons", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.data_dir = data_dir
     app.state.stop = lambda: None  # the server command replaces this
