@@ -1,5 +1,5 @@
 import type { Chord, Finger } from '../music/chords';
-import { dotPosition } from '../music/geometry';
+import { dotPosition, stringY } from '../music/geometry';
 
 /** One finger on the neck. Always one per finger, in finger order, so changes can be matched up. */
 export interface Dot {
@@ -18,17 +18,30 @@ export const FINGER_COLORS: Record<Finger, string> = {
   4: '#b79cf7',
 };
 
+/** How wide a dot is, in cm. */
+export const DOT_SIZE = 1;
+/** Fingers side by side in one fret don't fit in a straight line, so each sits this much further back. */
+const STAGGER = 0.76;
+
 const FINGERS: readonly Finger[] = [1, 2, 3, 4];
 
 const unused = (finger: Finger): Dot => ({ finger, x: 0, y: 0, lift: 0, visible: false });
 
+function stagger(chord: Chord, { finger, string, fret }: Chord['press'][number]): number {
+  const next = chord.press.find((p) => p.fret === fret && p.finger > finger && Math.abs(p.string - string) === 1);
+  return next ? stagger(chord, next) + STAGGER : 0;
+}
+
 export function chordDots(chord: Chord): Dot[] {
   return FINGERS.map((finger) => {
-    const place =
-      chord.barre?.finger === finger
-        ? { string: chord.barre.from, fret: chord.barre.fret }
-        : chord.press.find((p) => p.finger === finger);
-    return place ? { finger, ...dotPosition(place), lift: 0, visible: true } : unused(finger);
+    const { barre } = chord;
+    if (barre?.finger === finger) {
+      return { finger, ...dotPosition({ string: barre.from, fret: barre.fret }), lift: 0, visible: true };
+    }
+    const press = chord.press.find((p) => p.finger === finger);
+    if (!press) return unused(finger);
+    const x = dotPosition(press).x + stagger(chord, press);
+    return { finger, x, y: stringY(press.string, x), lift: 0, visible: true };
   });
 }
 
@@ -45,7 +58,9 @@ export function tweenDots(from: Dot[], to: Dot[], u: number): Dot[] {
     const b = to[i]!;
     const lift = Math.max(a.lift * clamp(1 - 4 * u), clamp(4 * u) * clamp(4 * (1 - u)));
     if (a.visible && b.visible) {
-      if (a.x === b.x && a.y === b.y) return { ...b, lift: a.lift * (1 - u) };
+      // On the same string and fret it stays down, though it may shuffle over to make room
+      const stays = Math.abs(a.x - b.x) < 1.5 && Math.abs(a.y - b.y) < 0.3;
+      if (stays) return { ...b, x: a.x + (b.x - a.x) * travel, y: a.y + (b.y - a.y) * travel, lift: a.lift * (1 - u) };
       return { ...b, x: a.x + (b.x - a.x) * travel, y: a.y + (b.y - a.y) * travel, lift };
     }
     if (b.visible && u >= 0.5) return { ...b, lift };
