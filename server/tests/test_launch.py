@@ -1,5 +1,6 @@
 import http.server
 import logging
+import socket
 import threading
 import time
 import urllib.request
@@ -122,3 +123,12 @@ def test_log_file_is_limited(tmp_path):
     assert handler.maxBytes == 1_000_000 and handler.backupCount == 3
     handler.close()
     assert isinstance(handler, logging.Handler)
+
+
+def test_slow_refusal_means_the_port_is_free(monkeypatch):
+    # Windows retries for about 2 seconds before it says nobody is listening
+    def slow(*args, **kwargs):
+        raise TimeoutError("timed out")
+
+    monkeypatch.setattr(socket, "create_connection", slow)
+    assert launch.server_state() == "free"

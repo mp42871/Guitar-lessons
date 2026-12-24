@@ -2,10 +2,10 @@
 
 import json
 import logging
+import socket
 import subprocess
 import sys
 import time
-import urllib.error
 import urllib.request
 import webbrowser
 from collections.abc import Callable
@@ -24,15 +24,19 @@ PORT_TAKEN = (
 
 
 def server_state() -> Literal["ours", "free", "other"]:
+    # A listening program accepts at once on the same computer. An empty port refuses, but Windows
+    # can take 2 seconds to say so, which is why running out of time also means free.
+    try:
+        socket.create_connection((HOST, PORT), timeout=1).close()
+    except (ConnectionRefusedError, TimeoutError):
+        return "free"
+    except OSError:
+        return "other"
     no_proxy = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     try:
         with no_proxy.open(URL + "api/health", timeout=2) as response:
             answer = json.load(response)
-    except urllib.error.HTTPError:
-        return "other"
-    except urllib.error.URLError as error:
-        return "free" if isinstance(error.reason, ConnectionRefusedError) else "other"
-    except (OSError, ValueError):
+    except (OSError, ValueError):  # includes every urllib error
         return "other"
     return "ours" if isinstance(answer, dict) and answer.get("app") == "guitar-lessons" else "other"
 

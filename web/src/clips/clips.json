@@ -1,0 +1,11 @@
+[
+  { "id": "gcd-1", "shows": ["G", "C", "D"], "youtubeId": "VmlPWtmC1u4", "start": 0, "approved": false },
+  { "id": "gcd-2", "shows": ["G", "C", "D"], "youtubeId": "_M90uZjB_Pk", "start": 0, "approved": false },
+  { "id": "em-1", "shows": ["Em"], "youtubeId": "jbwZsPkHgrc", "start": 0, "approved": false },
+  { "id": "am-1", "shows": ["Am"], "youtubeId": "qBr2cChakq8", "start": 0, "approved": false },
+  { "id": "em-am-1", "shows": ["Em", "Am"], "youtubeId": "hiBMkrOd03w", "start": 0, "approved": false },
+  { "id": "a-1", "shows": ["A"], "youtubeId": "n-hZ7z5oSWk", "start": 0, "approved": false },
+  { "id": "a-2", "shows": ["A"], "youtubeId": "KEGWYZtMEE4", "start": 0, "approved": false },
+  { "id": "e-1", "shows": ["E"], "youtubeId": "mHxDRN3dXCU", "start": 0, "approved": false },
+  { "id": "e-2", "shows": ["E"], "youtubeId": "n1R2giaMouE", "start": 0, "approved": false }
+]
