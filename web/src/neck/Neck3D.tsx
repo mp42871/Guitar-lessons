@@ -10,13 +10,14 @@ interface Props {
   leftHanded: boolean;
   view: NeckView;
   /** Strings to shake. Pass a new list each time they're played. */
-  ringing?: StringNo[];
+  ringing?: StringNo[] | undefined;
   /** How long the dots take to slide to a new chord. */
   changeMs?: number;
 }
 
 export function Neck3D({ chord, leftHanded, view, ringing, changeMs = 900 }: Props) {
   const holder = useRef<HTMLDivElement>(null);
+  const latest = useRef(chord.id);
   const [scene, setScene] = useState<NeckScene | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -32,7 +33,10 @@ export function Neck3D({ chord, leftHanded, view, ringing, changeMs = 900 }: Pro
       made = new NeckScene(element, {
         reduceMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
         onLost: fail,
-        onSettled: (dots) => (element.dataset.dots = JSON.stringify(dots)),
+        onSettled: (dots) => {
+          element.dataset.dots = JSON.stringify(dots);
+          element.dataset.chord = latest.current;
+        },
       });
       setScene(made);
     }).catch(fail);
@@ -46,7 +50,9 @@ export function Neck3D({ chord, leftHanded, view, ringing, changeMs = 900 }: Pro
   useEffect(() => scene?.setLeftHanded(leftHanded), [scene, leftHanded]);
   useEffect(() => scene?.setView(view), [scene, view]);
   useEffect(() => {
-    if (holder.current) delete holder.current.dataset.dots;
+    latest.current = chord.id;
+    delete holder.current?.dataset.dots;
+    delete holder.current?.dataset.chord;
     scene?.setChord(chord, changeMs);
     // Changing only the speed shouldn't replay the change
   }, [scene, chord]);

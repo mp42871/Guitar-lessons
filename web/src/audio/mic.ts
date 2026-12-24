@@ -12,6 +12,8 @@ export interface MicStream {
   sampleRate: number;
   /** The most recent 4096 samples. */
   read(): Float32Array;
+  /** Called if the microphone is unplugged. */
+  onLost(callback: () => void): void;
   stop(): void;
 }
 
@@ -47,6 +49,9 @@ export async function openMic({
     read() {
       analyser.getFloatTimeDomainData(samples);
       return samples;
+    },
+    onLost(callback) {
+      for (const track of stream.getTracks()) track.addEventListener('ended', callback);
     },
     stop() {
       source.disconnect();

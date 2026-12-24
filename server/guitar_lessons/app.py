@@ -1,6 +1,7 @@
 """Builds the web app: security checks, the API and the built front end."""
 
 import logging
+import os
 import threading
 from contextlib import asynccontextmanager
 from datetime import datetime
@@ -16,7 +17,7 @@ from .profiles import ProfileError
 from .sessions import Sessions
 
 HOST = "127.0.0.1"
-PORT = 47821
+PORT = int(os.environ.get("GL_PORT", 47821))  # GL_PORT lets tests run side by side
 WEB_DIR = Path(__file__).parent / "web"
 
 CONTENT_SECURITY_POLICY = "; ".join(

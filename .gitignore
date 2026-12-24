@@ -6,3 +6,6 @@ __pycache__/
 test-results/
 playwright-report/
 docs/design/mockups/index.html
+
+test-results/
+playwright-report/

@@ -32,3 +32,15 @@ python -m venv .venv
 ```
 
 Set `GL_DATA_DIR` to keep test data away from your real data.
+
+## Working on the screens
+
+```
+cd web
+npm ci
+npm run dev          # with the server above running; then open the address it prints
+npm test             # quick tests
+npm run build        # puts the finished screens into the server; commit the result
+npm run e2e          # browser tests, on the built screens
+npm run check-clips  # asks YouTube whether each clip still works
+```
