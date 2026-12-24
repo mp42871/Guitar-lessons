@@ -6,6 +6,9 @@ from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 
 from . import __version__, db
+from .api import profiles_api
+from .profiles import ProfileError
+from .sessions import Sessions
 
 HOST = "127.0.0.1"
 PORT = 47821
@@ -30,6 +33,7 @@ def create_app(data_dir: Path) -> FastAPI:
     app = FastAPI(title="Guitar Lessons", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.data_dir = data_dir
     app.state.stop = lambda: None  # the server command replaces this
+    app.state.sessions = Sessions()
 
     @app.middleware("http")
     async def protect(request: Request, call_next):
@@ -56,7 +60,12 @@ def create_app(data_dir: Path) -> FastAPI:
     def quit_app(background: BackgroundTasks):
         background.add_task(lambda: app.state.stop())
 
-    add_front_end(app)
+    @app.exception_handler(ProfileError)
+    def profile_error(_request: Request, error: ProfileError):
+        return JSONResponse({"detail": error.message}, error.status)
+
+    app.include_router(profiles_api.router)
+    add_front_end(app)  # last, because it answers every other address
     return app
 
 

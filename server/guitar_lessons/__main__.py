@@ -4,7 +4,7 @@ import argparse
 
 import uvicorn
 
-from . import paths
+from . import db, paths, profiles
 from .app import HOST, PORT, create_app
 
 
@@ -20,11 +20,29 @@ def serve() -> int:
     return 0
 
 
+def reset_pin(name: str) -> int:
+    conn = db.connect(paths.data_dir())
+    try:
+        for person in profiles.list_all(conn):
+            if person.name.casefold() == name.casefold():
+                profiles.set_pin(conn, person.id, None)
+                print(f"{person.name} no longer has a PIN.")
+                return 0
+    finally:
+        conn.close()
+    print(f"There's nobody called {name}.")
+    return 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="guitar_lessons")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("serve", help="run the app's server")
-    parser.parse_args(argv)
+    reset = commands.add_parser("reset-pin", help="remove a forgotten PIN")
+    reset.add_argument("name")
+    args = parser.parse_args(argv)
+    if args.command == "reset-pin":
+        return reset_pin(args.name)
     return serve()
 
 
