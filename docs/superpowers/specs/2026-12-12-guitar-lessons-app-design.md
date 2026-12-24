@@ -27,7 +27,7 @@ These came from the owner and are fixed:
 - **All three ways of getting a song breakdown are offered** (section 6.5): AI draft, typed in by hand, and analysis of an MP3 file.
 - **Progress follows mastery.** The app moves a learner on naturally as they master each skill.
 - **Lessons include images, diagrams, videos, animations and illustrations made by the builder** (Claude) as part of building the app.
-- **A realistic 3D hand, placed by code, shows where the fingers go** (section 6.3). The owner approved this after a throwaway G-chord test. In a later test the owner preferred a more detailed hand model, MakeHuman, over the first one.
+- **A realistic 3D hand, placed by code, shows where the fingers go** (section 6.3). The owner approved this after a throwaway G-chord test, then found that hand looked terrible in a full example lesson. The owner preferred a more detailed MakeHuman hand, and on December 23 asked for the hands to be remodelled from it.
 - **Claude skills are used** during development to help with building and quality (section 9).
 - **Lyrics are not needed.** The owner is fine with leaving them out.
 - **Mainly used on a desktop computer running Windows.**
@@ -182,15 +182,15 @@ The builder (Claude) creates all lesson media while building the app. It ships w
   - strumming notation and rhythm grids
 
   They scale cleanly and mirror automatically in left-handed mode. Finger markers are always solid and labeled with the finger's name or number, never faded. The first sample lesson showed that faded, unlabeled markers are easy to miss.
-- **A realistic 3D hand on a 3D guitar neck**, so she sees exactly how a real hand makes each chord. A throwaway test of the G chord proved the approach and the owner approved it ([3D hand G chord test](https://claude.ai/artifact/5SQehJAntwTQeAYQYtTuWF)). In a full example lesson ([changing chords](https://claude.ai/artifact/CPSpHpBLDB7FHXaa2yeLti)) the owner found that first hand looked bad, and preferred the MakeHuman hand in a second G-chord test.
-  - **The hand is the left hand cut from the free MakeHuman body model** (public domain, CC0), with its own skeleton and painted skin: nails, knuckle creases and natural colour. It has a wrist joint, so the forearm bends toward the player's body, with a sleeve a few centimetres up the forearm. It's shown with the three.js 3D library.
-  - **Code places the fingers.** A solver bends each joint until every fingertip sits on its string, just behind the right fret. It keeps the fingers arched over the other strings, the thumb behind the neck, and no finger passing through the neck or another finger. In the test, every fingertip landed within 1 mm of its target.
+- **A realistic 3D hand on a 3D guitar neck**, so she sees exactly how a real hand makes each chord. The remodelled hand plays G, C and D in the [example lesson](https://claude.ai/artifact/CPSpHpBLDB7FHXaa2yeLti). The older [G chord test](https://claude.ai/artifact/5SQehJAntwTQeAYQYtTuWF) still shows the first hand.
+  - **The hand starts from the free MakeHuman body model** (public domain, CC0), using a young woman's left hand. Its joints are moved to where real knuckles are. Rounded nails, knuckle folds, tendons, faint veins and fine skin texture are added by code. It has a wrist joint and a denim sleeve a few centimetres up the forearm. It's shown with the three.js 3D library.
+  - **Code places the fingers.** A solver bends each joint until the skin of every fingertip sits on its string, just behind the right fret. It keeps the fingers arched over the other strings, the thumb behind the neck, the wrist nearly straight, and the fingers clear of the neck and each other. In the example lesson, every fingertip is within 1 mm of its target, and the string dips to the board under the finger.
   - **Any chord, no drawing.** The solver reads the chord's diagram data, so every chord in the app gets its own 3D hand automatically.
-  - **Poses are worked out when the lesson is built** and stored with it, so lessons open instantly and tests can check every chord (section 9).
+  - **Poses and light are worked out when the lesson is built** and stored with it. The light is calculated in Blender, including the soft glow of light passing through skin, which is most of what makes the hand look real. Each chord takes about a minute of computer time and adds about 170 KB to the app. Lessons open quickly, and tests can check every chord (section 9).
   - **She can watch and explore.** The fingers move into place one at a time, in step with the narration, and the strings shake when they sound. There are four camera angles: a 3/4 view, front (like a lesson video), "your view" (looking down at the neck as a player does) and a close-up. She can also drag to turn the guitar any way, for example to see the thumb behind the neck.
-  - **Each profile picks a skin tone** for the hand from MakeHuman's skin textures, which come in several tones. Left-handed mode uses MakeHuman's right hand.
-  - **Limits:** it looks like a good 3D render, not a photo. The painted skin is low resolution, so it softens in close-ups, and the skin can crease slightly where the thumb joins the palm. A more detailed hand model could replace it later without changing the posing code. If the computer can't show 3D graphics, the 2D diagram appears instead.
-  - **Paused for now.** The owner set the hand aside after the second test. Still to do: pose C, D and the other chords with the MakeHuman hand, and check them against real photos of each chord.
+  - **Each profile picks a skin tone** for the hand, from five to start with. Left-handed mode mirrors the whole scene, so the same poses and light work for a right hand.
+  - **Limits:** it looks like a very good 3D render, not a photo. During a change, the light blends between the two chords, so it's slightly less exact while the fingers move. If the computer can't show 3D graphics, the 2D diagram appears instead.
+  - **Still to do:** the owner's verdict on the remodelled hand, the other chords, barre chords (one finger flat across several strings, which the solver hasn't tried yet), and a check against real photos of each chord. Photo sites couldn't be reached while the hand was being made.
 - **Animations**, also drawn by code and timed to the app's audio:
   - fingers moving into place on the fretboard
   - the path each finger takes in a chord change
@@ -286,7 +286,7 @@ These are the builder-level calls made so far. The builder may refine them.
   - sampled guitar sound
   - the diagrams, animations and narrated lessons (SVG and JavaScript animation, timed to the audio clock)
   - the 3D hand and guitar (three.js and WebGL). The library and hand model ship with the app, so the 3D hand works offline.
-- **Hand-pose solver:** a self-contained, fully tested module. It takes a chord's diagram data and gives back the joint angles of a natural, collision-free pose. It runs when lessons are built, and the results are stored with the lessons.
+- **Hand-pose solver:** a self-contained, fully tested developer tool in Python, using Blender for the light. It takes a chord's diagram data and gives back a natural, collision-free pose and the light on the skin. It runs only when lessons are built. The app ships the results, so nobody at home needs Blender.
 - **Server:** Python, because the best free music-analysis tools are in Python. It handles:
   - saved data and profiles
   - the MP3 analysis jobs
@@ -353,7 +353,7 @@ The owner asked for Claude skills to be used where they help with building and q
 **Testing:**
 - **Automated tests** cover all logic, as above.
 - **Listening-feedback tests** use recordings from an open dataset of annotated acoustic-guitar recordings (such as GuitarSet), plus recordings made on the home PC once she has her guitar.
-- **3D hand tests** run on every chord in the app. Each fingertip must land within 1.5 mm of its target, and no part of the hand may pass through the neck, the strings it shouldn't touch, or another finger. The builder also screenshots each chord from every camera angle and checks them by eye.
+- **3D hand tests** run on every chord in the app, both held and at several points through every chord change in a lesson. Each fingertip must land within 1.5 mm of its target. No part of the hand may go more than 1 mm into the neck, or more than 0.5 mm into another finger (real skin squashes about that much). The hand drawn in the browser must match the solved one within 0.2 mm. The builder also screenshots each chord from every camera angle and checks them by eye.
 - **Browser tests** (Playwright) cover the main flows: choosing a profile, a lesson, a drill, adding a song and a breakdown.
 - **Windows tests:** development happens in Linux cloud sessions, so the installer, shortcuts and Windows-specific parts are tested on a Windows machine. That can be GitHub Actions' Windows runners (builder's call), with a final check on the home PC.
 - **A short checklist each stage** for the owner to run on the home PC with the real microphone and guitar.
@@ -367,7 +367,7 @@ These are proposals the owner can overturn:
 - **Mastery levels, criteria and spaced review** as described in section 6.2. The exact thresholds are tuned with real playing.
 - **Nothing is locked.** The app recommends, but never blocks.
 - **Code-drawn diagrams and animations** for anything a learner copies. AI-generated images are for decoration only.
-- **The free MakeHuman hand** for the 3D hand, chosen by the owner over the WebXR generic hand. A more detailed model, which might cost money once, is the owner's call later.
+- **A remodelled MakeHuman hand** for the 3D hand. The owner chose MakeHuman over the first hand, then asked for the remodel.
 - **The narration voice** uses free Windows/Edge voices or a free open-source voice engine, with captions always available.
 - **YouTube lessons are optional extras**, not the main teaching.
 - **Build order** as listed in section 8. All three breakdown methods are kept, but MP3 analysis comes in Stage 2 because it's the heaviest to build.
@@ -381,7 +381,7 @@ These are proposals the owner can overturn:
 
 - Exact libraries: pitch detection, chord-check approach, MP3 chord and structure analysis, time-stretching, guitar samples, animation and charting.
 - Exact visual design and illustration style, within the look-and-feel direction above.
-- The hand-pose solver's tuning: preferred hand position, joint limits and how strongly each is held. Chords that need a hand-picked thumb or wrist position get one. The tests found that natural poses need pressing fingers that arch (a well-bent middle joint), a relaxed, curled pinky hovering near the strings, a final step that settles each fingertip on its target, and its own hand position for tight shapes like D.
+- The hand-pose solver's tuning: preferred hand position, joint limits and how strongly each is held. Chords that need a hand-picked thumb or wrist position get one. The tests found that natural poses need pressing fingers that arch (a well-bent middle joint), a relaxed, curled pinky hovering near the strings, a final step that settles each fingertip on its target, and its own hand position for tight shapes like D. Two fingers in the same fret sit slightly staggered.
 - The full lesson text, narration scripts and the specific YouTube lessons, checked to embed and play.
 - Mastery thresholds, the tempo-increase rules and review intervals, tuned with real playing.
 - Thresholds for "sounds right" in listening feedback, tuned with real acoustic-guitar recordings.
