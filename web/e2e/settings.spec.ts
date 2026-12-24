@@ -19,6 +19,7 @@ test('left-handed mode is saved', async ({ page }) => {
   await page.reload();
   await expect(page.getByLabel('Left-handed')).toBeChecked();
   await page.getByRole('button', { name: 'Switch person' }).click();
+  await expect(page.getByRole('heading', { name: "Who's playing?" })).toBeVisible();
   await page.getByRole('button', { name: 'Riley' }).click();
   await page.getByRole('link', { name: 'Settings' }).click();
   await expect(page.getByLabel('Left-handed')).toBeChecked();
