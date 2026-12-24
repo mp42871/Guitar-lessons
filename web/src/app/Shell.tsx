@@ -32,7 +32,7 @@ export function Shell() {
             Quit
           </button>
         </nav>
-        <button type="button" className="me" onClick={switchPerson} aria-label={`${me.name}. Switch person`}>
+        <button type="button" className="me" onClick={switchPerson}>
           <Avatar id={me.avatar} />
           <span>
             {me.name}

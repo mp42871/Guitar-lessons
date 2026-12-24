@@ -101,9 +101,9 @@ export function TunerPage() {
           const note = noteName(OPEN_MIDI[s] + capo);
           const active = (lock ?? reading?.string) === s;
           return (
-            <button key={s} type="button" aria-label={`String ${s}, ${note}`} aria-pressed={lock === s} data-heard={active} onClick={() => pickString(s)}>
+            <button key={s} type="button" aria-pressed={lock === s} data-heard={active} onClick={() => pickString(s)}>
               <b className="display">{note}</b>
-              <small>{s === 6 ? '6, thickest' : s === 1 ? '1, thinnest' : s}</small>
+              <small>String {s}{s === 6 ? ', thickest' : s === 1 ? ', thinnest' : ''}</small>
             </button>
           );
         })}

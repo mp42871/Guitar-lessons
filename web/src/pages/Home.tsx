@@ -33,7 +33,7 @@ export function Home() {
         <div className="nut" />
         <Strings />
         {FRETS.map(([to, title, text]) => (
-          <Link key={to} to={to} className="fret" aria-label={title}>
+          <Link key={to} to={to} className="fret">
             <h2>{title}</h2>
             <p>{text}</p>
           </Link>

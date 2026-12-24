@@ -96,7 +96,7 @@ test('repeats from the start when the video itself ends', async () => {
 test('speeds', async () => {
   await open([A]);
   expect(screen.getAllByRole('button', { name: /speed$/ }).map((b) => b.textContent)).toEqual(['½×', '¾×', '1×']);
-  fireEvent.click(screen.getByRole('button', { name: 'Half speed' }));
+  fireEvent.click(screen.getByRole('button', { name: /half speed/ }));
   expect(player.setPlaybackRate).toHaveBeenLastCalledWith(0.5);
 });
 

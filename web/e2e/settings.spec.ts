@@ -29,7 +29,7 @@ test('name, picture, goal and PIN are saved', async ({ page }) => {
   await play(page, 'Riley', '/settings');
   await page.getByLabel('Name', { exact: true }).fill('Ry');
   await page.getByLabel('Name', { exact: true }).press('Enter');
-  await expect(page.getByRole('button', { name: 'Ry. Switch person' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ry Switch person' })).toBeVisible();
   await page.getByRole('radio', { name: 'Star' }).check();
   await page.getByLabel('Daily goal').selectOption('30');
   await page.getByRole('button', { name: 'Add a PIN' }).click();

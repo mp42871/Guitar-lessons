@@ -10,7 +10,7 @@ test('says when a string is in tune', async ({ page }) => {
   await play(page, 'Riley', '/tuner');
   await expect(page.getByTestId('note')).toHaveText('A');
   await expect(page.getByText('In tune', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'String 6, E' }).click();
+  await page.getByRole('button', { name: 'E String 6' }).click();
   await expect(page.getByTestId('note')).toHaveText('E');
   await expect(page.getByText('Too high, loosen')).toBeVisible();
   await page.getByRole('button', { name: 'Auto' }).click();

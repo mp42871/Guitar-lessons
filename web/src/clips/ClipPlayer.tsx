@@ -32,9 +32,9 @@ interface Props {
 
 const GIVE_UP_MS = 8000;
 const SPEEDS = [
-  { rate: 0.5, text: '½×', label: 'Half speed' },
-  { rate: 0.75, text: '¾×', label: 'Three-quarter speed' },
-  { rate: 1, text: '1×', label: 'Full speed' },
+  { rate: 0.5, text: '½×', label: '½× half speed' },
+  { rate: 0.75, text: '¾×', label: '¾× three-quarter speed' },
+  { rate: 1, text: '1×', label: '1× full speed' },
 ];
 
 export function ClipPlayer(props: Props) {

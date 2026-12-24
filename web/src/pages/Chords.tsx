@@ -25,9 +25,9 @@ const VIEWS: [NeckView, string][] = [
   ['angled', 'Angled'],
 ];
 const SPEEDS = [
-  { speed: 0.5, text: '½×', label: 'Half speed' },
-  { speed: 0.75, text: '¾×', label: 'Three-quarter speed' },
-  { speed: 1, text: '1×', label: 'Full speed' },
+  { speed: 0.5, text: '½×', label: '½× half speed' },
+  { speed: 0.75, text: '¾×', label: '¾× three-quarter speed' },
+  { speed: 1, text: '1×', label: '1× full speed' },
 ];
 const FIRST = CHORDS.find((c) => c.id === 'G')!;
 
