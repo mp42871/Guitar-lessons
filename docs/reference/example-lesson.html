@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example lesson: changing chords</title>
+<meta name="claude:search" content="An example guitar lesson that teaches changing between the G, C and D chords. Numbered, colored dots slide to the right string and fret on a 3D acoustic guitar neck while a voice narrates. Links open clips of real players for each step, and a practice loop changes chords with a metronome.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#10151f;--panel:#182131;--line:#2a3548;--ink:#f4ecdc;--soft:#b9b2a4;--accent:#ff6b4a;--cream:#f2e3c4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+.bar,.title,main,section{max-width:1240px;margin:0 auto;padding:0 20px}
+.bar{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;padding-top:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.crumb{color:var(--soft);font-size:15px}
+.crumb b{color:var(--ink);font-weight:600}
+.tag{font-size:14px;color:#1b1010;background:var(--cream);border-radius:999px;padding:3px 12px;font-weight:600}
+.title{padding-top:20px;padding-bottom:14px;display:flex;flex-wrap:wrap;gap:6px 28px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(34px,5vw,50px);font-weight:700}
+.title p{margin:0;color:var(--soft);max-width:540px}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:980px){main{grid-template-columns:minmax(0,1fr) 330px}}
+#view{position:relative;height:clamp(300px,50vh,560px);border-radius:16px 16px 0 0;overflow:hidden;background:#141b28;touch-action:none}
+#view canvas{display:block;width:100%;height:100%;outline:none}
+#status{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--soft);font-size:18px}
+#status[hidden]{display:none}
+#views{position:absolute;top:12px;left:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 110px)}
+#badge{position:absolute;top:8px;right:16px;font:700 64px/1 "Barlow Condensed",sans-serif;color:var(--cream);text-shadow:0 2px 12px rgba(0,0,0,.5);pointer-events:none}
+#hint{position:absolute;bottom:10px;right:14px;color:var(--soft);font-size:14px;pointer-events:none}
+#caption{background:#1c2638;border-top:1px solid var(--line);padding:14px 18px;min-height:76px;font-size:19px;line-height:1.4;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#caption .beats{display:inline-flex;gap:8px}
+#caption .beats i{width:16px;height:16px;border-radius:50%;background:#3a4760;display:inline-block}
+#caption .beats i.on{background:var(--accent)}
+#caption .big{font:700 34px/1 "Barlow Condensed",sans-serif}
+.transport{background:var(--panel);border-radius:0 0 16px 16px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.seg{display:flex;gap:4px;align-items:center}
+.seg span{color:var(--soft);font-size:15px;margin-right:4px}
+button{font:600 16px Barlow,sans-serif;color:var(--ink);background:#202b3e;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:#4a5872}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:#141b28;border-color:var(--ink)}
+#views button{background:rgba(16,21,31,.78);backdrop-filter:blur(6px);min-height:40px;padding:6px 12px;font-size:15px}
+#views button[aria-pressed=true]{background:var(--ink);color:#141b28}
+.primary{background:var(--accent);border-color:var(--accent);color:#1b1010;min-width:130px}
+.primary:hover{border-color:#ffd2c6}
+aside{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.diagram{display:flex;gap:14px;align-items:center}
+.diagram svg{width:150px;flex:none}
+.diagram p{margin:0;color:var(--soft);font-size:15px}
+.diagram p b{color:var(--ink)}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+ol button{width:100%;text-align:left;display:flex;gap:12px;align-items:center;padding:8px 12px;font-weight:500}
+ol .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#2a3650;font:700 16px "Barlow Condensed",sans-serif}
+ol button[aria-current=step]{border-color:var(--accent);background:#221c22}
+ol button[aria-current=step] .n{background:var(--accent);color:#1b1010}
+ol button.done .n{background:var(--cream);color:#1b1410}
+section.about{margin-top:32px;padding-bottom:48px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){section.about{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.about h2{font-size:26px;margin-bottom:6px}
+.about p{margin:0;color:var(--soft)}
+.credit{grid-column:1/-1;font-size:14px;color:#8f8a80;border-top:1px solid var(--line);padding-top:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* badge plate */ #badge{background:rgba(16,24,38,.72);border-radius:12px;padding:2px 14px 4px}
+.diagram i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px}
+.clip h2{font-size:24px}.clip p{margin:4px 0 10px;color:var(--soft);font-size:15px}
+.clip a{display:block;border-radius:10px;padding:10px 14px;text-decoration:none;font-weight:600}
+.clip a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#clipMain{background:var(--ink);color:#141b28}#clipMain small{display:block;font-weight:500;font-size:14px}
+#clipAlt{color:var(--soft);padding:12px 4px 4px;font-size:15px;text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="crumb"><b>Level 1</b> · Chord changes · Lesson 4 of 9</div>
+  <span class="tag">Example lesson</span>
+</div>
+<div class="title">
+  <h1>Changing chords: G, C and D</h1>
+  <p>These three chords turn up in a huge number of country and folk songs. Follow the dots, watch a real player make the same change, then loop it slowly.</p>
+</div>
+<main>
+  <div>
+    <div id="view">
+      <div id="status">Loading the guitar…</div>
+      <div id="views" role="group" aria-label="Camera angle">
+        <button data-v="front" aria-pressed="true">Front</button>
+        <button data-v="player" aria-pressed="false">Your view</button>
+        <button data-v="angle" aria-pressed="false">Angled</button>
+      </div>
+      <div id="badge" aria-hidden="true">G</div>
+      <div id="hint">Drag to turn</div>
+    </div>
+    <div id="caption" aria-live="polite">Press Play to start the lesson. A voice talks you through each chord while the numbered dots show where each finger goes.</div>
+    <div class="transport">
+      <button id="back" aria-label="Previous step">Back</button>
+      <button id="play" class="primary">Play lesson</button>
+      <button id="next" aria-label="Next step">Next</button>
+      <div class="seg" role="group" aria-label="Speed"><span>Speed</span>
+        <button data-s="0.5" aria-pressed="false">½×</button><button data-s="0.75" aria-pressed="true">¾×</button><button data-s="1" aria-pressed="false">1×</button>
+      </div>
+      <button id="voice" aria-pressed="true">Voice on</button>
+    </div>
+  </div>
+  <aside>
+    <div class="card diagram"><svg id="box" viewBox="0 0 150 190" role="img" aria-label="Chord diagram"></svg><p id="boxText"></p></div>
+    <div class="card clip"><h2>Watch a real hand</h2><p id="clipWhy"></p><a id="clipMain" target="_blank" rel="noopener"></a><a id="clipAlt" target="_blank" rel="noopener"></a></div>
+    <ol id="steps"></ol>
+  </aside>
+</main>
+<section class="about">
+  <div><h2>How it's made</h2><p>The dots come straight from each chord's fingering, so they always sit on the right string and fret. A solid dot is pressing; a hollow one is lifted. Real players show the hand shape.</p></div>
+  <div><h2>In the real app</h2><p>The clips will play inside the app, beside the dots, instead of opening YouTube. After this lesson the app listens through the microphone while you loop the changes. It counts clean changes and speeds the loop up once you're ready. Your progress and the song you're working toward sit around it.</p></div>
+  <div><h2>What's a placeholder</h2><p>The chords, fingerings, notes and lesson text are real. The lesson number and layout are placeholders until the app's design is done. The voice is your computer's built-in one, so it sounds different on each machine.</p></div>
+  <p class="credit">Clips belong to their YouTube creators. 3D engine: three.js, MIT license. The guitar is drawn by code.</p>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" integrity="sha384-vV17nr/rMaJqmeZkFUzXLpHdQ+ME5QHKdydaqqN+3Ga39RJlNrTatJxHwGV4ml2C" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" integrity="sha384-I0DMsfimAPIqWT8lF+oA997gRgdUi3jhidoTq3fN0zmn35smXZukD01FLnsPRU9i" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js" integrity="sha384-NG9Vjao8FDKsRPhzsQGvMRSCrkgzJlysZlYZ69P52mH1tEpkurCHq0M8jbSP7/gl" crossorigin="anonymous"></script>
+<script>
+(function () {
+
+'use strict';
+const $ = s => document.querySelector(s);
+const statusEl = $('#status');
+const say = m => { statusEl.textContent = m; statusEl.hidden = false; };
+if (!window.THREE || !THREE.OrbitControls) { say('The 3D files did not load. Try reloading the page.'); return; }
+if (THREE.ColorManagement) THREE.ColorManagement.legacyMode = false;
+const V3 = THREE.Vector3, Q = THREE.Quaternion;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* ---------- guitar measurements (cm): nut at x=0, body toward -x, low E on top (+y), fretboard faces +z ---------- */
+const SL = 64.5;
+const fretX = n => -SL * (1 - Math.pow(2, -n / 12));
+const tt = x => Math.max(0, -x) / 32.25;
+const halfW = x => (4.35 + 1.0 * Math.min(tt(x), 1.4)) / 2;
+const halfS = x => (3.55 + 0.75 * tt(x)) / 2;
+const strY = (s, x) => halfS(x) * ((s - 1) / 2.5 - 1);      // s: 1 = high e (bottom) … 6 = low E (top)
+const strZ = x => 0.17 + 0.2 * tt(x);
+const backD = x => 1.6 + 0.25 * Math.min(tt(x), 1.4);
+const BT = 0.6, BOARD_END = fretX(20) - 0.8, BODY_X = fretX(14);
+const zBack = (x, y) => -BT - backD(x) * Math.sqrt(Math.max(0, 1 - (y / halfW(x)) ** 2));
+
+/* ---------- renderer ---------- */
+const view = $('#view');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  if (!renderer.getContext()) throw new Error('no context');
+} catch (e) { say('This test needs 3D graphics (WebGL), and they are turned off in this browser.'); return; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.92;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+view.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const BG = new THREE.Color('#141b28');
+scene.background = BG;
+scene.fog = new THREE.Fog(BG, 110, 230);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+
+const world = new THREE.Group(); scene.add(world);
+const camera = new THREE.PerspectiveCamera(30, 1, 1, 600);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.minDistance = 9; controls.maxDistance = 170;
+
+scene.add(new THREE.HemisphereLight('#c9d6ff', '#3a2618', 0.25));
+const key = new THREE.DirectionalLight('#ffeedd', 2.3);
+key.position.set(-19, 19, 42); key.target.position.set(-7.5, -1.5, 0);
+key.castShadow = true; key.shadow.mapSize.set(3072, 2368);
+Object.assign(key.shadow.camera, { left: -42, right: 36, top: 22, bottom: -38, near: 10, far: 150 });
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.03;
+world.add(key, key.target);
+const rim = new THREE.DirectionalLight('#d3def5', 0.5); rim.position.set(18, -24, -30); world.add(rim);
+const fill = new THREE.DirectionalLight('#ffd9c2', 0.35); fill.position.set(30, -10, 30); world.add(fill);
+
+/* ---------- textures drawn in canvas ---------- */
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
+function canvasTex(w, h, draw, srgb = true) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  if (srgb) t.encoding = THREE.sRGBEncoding;
+  t.anisotropy = maxAniso; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function grain(g, w, h, base, cols, n, wmax) {
+  g.fillStyle = base; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < n; i++) {
+    const y = rnd() * h, x = rnd() * w - 100, len = 120 + rnd() * 600;
+    g.strokeStyle = cols[i % cols.length].replace('A', (0.12 + rnd() * 0.35).toFixed(2));
+    g.lineWidth = 0.6 + rnd() * wmax; g.beginPath(); g.moveTo(x, y);
+    g.bezierCurveTo(x + len * 0.33, y + (rnd() - 0.5) * 5, x + len * 0.66, y + (rnd() - 0.5) * 5, x + len, y + (rnd() - 0.5) * 7);
+    g.stroke();
+  }
+}
+const roseTex = canvasTex(1024, 256, (g, w, h) => grain(g, w, h, '#3b2217', ['rgba(18,9,5,A)', 'rgba(98,58,36,A)', 'rgba(60,32,20,A)'], 1100, 2.4));
+roseTex.repeat.set(1 / 46, 1 / 7);
+const spruceTex = canvasTex(1024, 1024, (g, w, h) => {
+  g.fillStyle = '#c4955a'; g.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 3 + rnd() * 6) { g.fillStyle = `rgba(150,92,40,${(0.10 + rnd() * 0.22).toFixed(2)})`; g.fillRect(0, y, w, 0.8 + rnd() * 1.6); }
+});
+spruceTex.repeat.set(1 / 60, 1 / 30);
+const mahogTex = canvasTex(1024, 256, (g, w, h) => grain(g, w, h, '#7a4126', ['rgba(60,25,12,A)', 'rgba(140,80,45,A)'], 700, 2));
+const woundTex = canvasTex(4, 32, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#000'); gr.addColorStop(0.5, '#fff'); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, false);
+const knitTex = canvasTex(256, 64, (g, w, h) => {
+  g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+  for (let x = 0; x < w; x += 8) { const gr = g.createLinearGradient(x, 0, x + 8, 0); gr.addColorStop(0, '#4a4a4a'); gr.addColorStop(0.5, '#d0d0d0'); gr.addColorStop(1, '#4a4a4a'); g.fillStyle = gr; g.fillRect(x, 0, 8, h); }
+}, false);
+knitTex.repeat.set(1, 1);
+
+/* ---------- materials ---------- */
+const M = {
+  rose: new THREE.MeshStandardMaterial({ map: roseTex, roughness: 0.62, envMapIntensity: 0.5 }),
+  mahog: new THREE.MeshPhysicalMaterial({ map: mahogTex, roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.35, envMapIntensity: 0.6 }),
+  spruce: new THREE.MeshPhysicalMaterial({ map: spruceTex, roughness: 0.38, clearcoat: 0.9, clearcoatRoughness: 0.15, envMapIntensity: 0.6 }),
+  fret: new THREE.MeshStandardMaterial({ color: '#d9d7cf', metalness: 1, roughness: 0.22 }),
+  chrome: new THREE.MeshStandardMaterial({ color: '#e7e8ea', metalness: 1, roughness: 0.12 }),
+  bone: new THREE.MeshStandardMaterial({ color: '#efe6d2', roughness: 0.42 }),
+  pearl: new THREE.MeshPhysicalMaterial({ color: '#f3efe6', roughness: 0.2, clearcoat: 1, sheen: 1, sheenColor: new THREE.Color('#bfe3ff') }),
+  head: new THREE.MeshPhysicalMaterial({ color: '#16110d', roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.08 }),
+  dark: new THREE.MeshBasicMaterial({ color: '#070504' }),
+};
+
+/* ---------- guitar ---------- */
+const guitar = new THREE.Group(); world.add(guitar);
+const add = (geo, mat, cast = true, recv = true) => { const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = recv; guitar.add(m); return m; };
+
+{ // fretboard
+  const s = new THREE.Shape();
+  s.moveTo(0, -halfW(0)); s.lineTo(BOARD_END, -halfW(BOARD_END)); s.lineTo(BOARD_END, halfW(BOARD_END)); s.lineTo(0, halfW(0)); s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: BT, bevelEnabled: false }); g.translate(0, 0, -BT);
+  add(g, M.rose, false, true);
+}
+{ // neck back
+  const N = 48, K = 24, x0 = 0.6, x1 = BODY_X + 1.5, pos = [], idx = [];
+  for (let i = 0; i <= N; i++) {
+    const x = x0 + (x1 - x0) * i / N, hw = halfW(x), d = backD(x);
+    for (let j = 0; j <= K; j++) { const a = Math.PI * j / K; pos.push(x, hw * Math.cos(a), -BT - d * Math.sin(a)); }
+  }
+  for (let i = 0; i < N; i++) for (let j = 0; j < K; j++) { const a = i * (K + 1) + j, b = a + K + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+  const uv = []; for (let i = 0; i <= N; i++) for (let j = 0; j <= K; j++) uv.push(i / N * 1.2, j / K * 0.3);
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
+  add(g, M.mahog);
+}
+for (let n = 1; n <= 20; n++) { // frets
+  const x = fretX(n), g = new THREE.CylinderGeometry(0.105, 0.105, 2 * halfW(x) - 0.05, 12, 1);
+  const m = add(g, M.fret, true, true); m.position.set(x, 0, 0.0);
+}
+add(new THREE.BoxGeometry(0.5, 2 * halfW(0) + 0.1, BT + 0.12), M.bone).position.set(0.25, 0, (0.12 - BT) / 2);
+for (const n of [3, 5, 7, 9, 12, 15, 17, 19]) { // inlay dots
+  const x = (fretX(n - 1) + fretX(n)) / 2;
+  for (const y of n === 12 ? [-1.25, 1.25] : [0]) add(new THREE.CircleGeometry(0.3, 32), M.pearl, false, true).position.set(x, y, 0.004);
+}
+// body (upper part of a dreadnought, drawn simply)
+{
+  const bx = BODY_X + 0.6, pts = [[0, 4.2], [-3, 11.2], [-9, 14.4], [-17, 12.9], [-27, 18.2], [-38, 19.8], [-47, 15], [-50.5, 0]];
+  const s = new THREE.Shape(); s.moveTo(bx, 0);
+  s.splineThru(pts.map(([x, y]) => new THREE.Vector2(bx + x, y)));
+  s.splineThru(pts.slice(0, -1).reverse().map(([x, y]) => new THREE.Vector2(bx + x, -y)).concat([new THREE.Vector2(bx, 0)]));
+  const g = new THREE.ExtrudeGeometry(s, { depth: 10, bevelEnabled: true, bevelThickness: 0.35, bevelSize: 0.35, bevelSegments: 3, curveSegments: 40 });
+  g.translate(0, 0, -10 - BT - 0.35);
+  add(g, M.spruce, false, true);
+  const hole = add(new THREE.CircleGeometry(5.1, 64), M.dark, false, false); hole.position.set(-50.2, 0, -BT + 0.01);
+  const ros = add(new THREE.RingGeometry(5.6, 6.5, 80), new THREE.MeshStandardMaterial({ color: '#2a1a10', roughness: 0.5 }), false, true); ros.position.set(-50.2, 0, -BT + 0.012);
+  const ros2 = add(new THREE.RingGeometry(5.85, 6.15, 80), M.bone, false, true); ros2.position.set(-50.2, 0, -BT + 0.016);
+  // bridge, saddle, pins
+  const br = add(new THREE.BoxGeometry(3.6, 15, 0.9), M.rose); br.position.set(-SL - 0.9, 0, -BT + 0.45);
+  const sd = add(new THREE.BoxGeometry(0.3, 7.6, 1.1), M.bone); sd.position.set(-SL, 0, -BT + 0.6);
+  for (let s2 = 1; s2 <= 6; s2++) add(new THREE.SphereGeometry(0.28, 16, 10), M.bone).position.set(-SL - 1.7, strY(s2, -SL) * 1.02, -BT + 0.92);
+}
+// headstock, angled back
+const headG = new THREE.Group(); headG.position.set(0.5, 0, -0.1); headG.rotation.y = 0.24; guitar.add(headG);
+const posts = {};
+{
+  const s = new THREE.Shape();
+  s.moveTo(0, -2.35); s.bezierCurveTo(3, -2.6, 4, -4.3, 7, -4.4); s.lineTo(16, -4.6); s.bezierCurveTo(18.5, -4.6, 19, -3, 19, 0);
+  s.bezierCurveTo(19, 3, 18.5, 4.6, 16, 4.6); s.lineTo(7, 4.4); s.bezierCurveTo(4, 4.3, 3, 2.6, 0, 2.35); s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: 1.5, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.08, bevelSegments: 2, curveSegments: 24 });
+  g.translate(0, 0, -1.58);
+  const m = new THREE.Mesh(g, [M.head, M.mahog]); m.castShadow = m.receiveShadow = true; headG.add(m);
+  const order = { 6: [4.2, 3.05], 5: [8.6, 3.2], 4: [13, 3.3], 1: [4.2, -3.05], 2: [8.6, -3.2], 3: [13, -3.3] };
+  for (const s2 in order) {
+    const [px, py] = order[s2];
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, 1.5, 16), M.chrome); post.rotation.x = Math.PI / 2; post.position.set(px, py, 0.7); post.castShadow = true; headG.add(post);
+    const bush = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.12, 20), M.chrome); bush.rotation.x = Math.PI / 2; bush.position.set(px, py, 0.05); headG.add(bush);
+    const sy = Math.sign(py), shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 2.2, 10), M.chrome); shaft.position.set(px, sy * 5.4, -0.75); headG.add(shaft);
+    const btn = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12), M.chrome); btn.scale.set(0.28, 0.75, 0.62); btn.position.set(px, sy * 6.6, -0.75); btn.castShadow = true; headG.add(btn);
+    posts[s2] = new V3(px + 0.3 * -1, py - sy * 0.3, 0.35);
+  }
+}
+headG.updateMatrixWorld(true);
+
+/* ---------- strings (they can vibrate) ---------- */
+const GAUGE = { 1: 0.0165, 2: 0.022, 3: 0.033, 4: 0.044, 5: 0.058, 6: 0.072 };
+const strings = {};
+function stringMat(s) {
+  const wound = s >= 3;
+  const m = new THREE.MeshStandardMaterial(wound ? { color: '#c79a62', metalness: 1, roughness: 0.38, bumpMap: woundTex, bumpScale: 0.6 } : { color: '#e4e6e8', metalness: 1, roughness: 0.18 });
+  if (wound) { m.bumpMap = woundTex.clone(); m.bumpMap.needsUpdate = true; m.bumpMap.repeat.set(1, 700); }
+  const u = { uAmp: { value: 0 }, uPh: { value: 0 }, uLen: { value: 1 }, uL: { value: 1 }, uDip: { value: 0 }, uFinger: { value: 0 }, uFret: { value: 0 }, uHigh: { value: 0.17 }, uRad: { value: 0.03 } };
+  m.userData.u = u;
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, u);
+    sh.vertexShader = 'uniform float uAmp;uniform float uPh;uniform float uLen;uniform float uL;uniform float uDip;uniform float uFinger;uniform float uFret;uniform float uHigh;uniform float uRad;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nfloat uu = clamp((position.y + uL*0.5)/uLen, 0.0, 1.0);\ntransformed.x += uAmp * sin(3.14159*uu) * sin(uPh);\nfloat sx = position.y - uL*0.5; float lowF = uHigh - uRad - 0.05, lowN = uHigh - uRad - 0.105;\nfloat dip = sx > uFinger ? lowF * sx / uFinger : sx > uFret ? mix(lowN, lowF, (sx - uFret)/(uFinger - uFret)) : lowN * (1.0 - (uFret - sx)/(uL + uFret));\ntransformed.z -= uDip * dip;');
+  };
+  return m;
+}
+function rod(a, b, r, mat, seg = 10, rows = 1) {
+  const d = b.clone().sub(a), L = d.length();
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, seg, rows || 1), mat);
+  m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(new V3(0, 1, 0), d.normalize());
+  m.castShadow = true; guitar.add(m); return { m, L };
+}
+for (let s = 1; s <= 6; s++) {
+  const a = new V3(-SL, strY(s, -SL), strZ(-SL)), b = new V3(0, strY(s, 0), strZ(0));
+  const mat = stringMat(s), r = GAUGE[s];
+  const main = rod(a, b, r, mat, 10, 320);
+  mat.userData.u.uL.value = main.L; mat.userData.u.uRad.value = r; mat.userData.u.uLen.value = main.L;
+  const plain = mat.clone(); plain.onBeforeCompile = () => {}; // short pieces don't vibrate
+  rod(b, headG.localToWorld(posts[s].clone()), r, plain, 8);
+  rod(a, new V3(-SL - 1.7, strY(s, -SL) * 1.02, -BT + 1.0), r, plain, 8);
+  strings[s] = { mat, L: main.L, amp: 0 };
+}
+
+/* ---------- labels and target markers ---------- */
+function labelTex(text, fg, bg, ring) {
+  return canvasTex(128, 128, (g) => {
+    g.clearRect(0, 0, 128, 128);
+    if (bg) { g.fillStyle = bg; g.beginPath(); g.arc(64, 64, 58, 0, 7); g.fill(); }
+    if (ring) { g.strokeStyle = ring; g.lineWidth = 12; g.beginPath(); g.arc(64, 64, 50, 0, 7); g.stroke(); }
+    if (text) { g.fillStyle = fg; g.font = '700 78px "Barlow Condensed", Barlow, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 64, 69); }
+  });
+}
+const FRET_BACK = 0.92, STAGGER = {};
+const target = (s, n, back = FRET_BACK) => { const x = fretX(n) + back; return new V3(x, strY(s, x), 0.24); };
+
+/* ---------- chords: which finger goes where ---------- */
+const CHORDS = {
+  G: { press: { middle: [6, 3], index: [5, 2], ring: [1, 3] }, order: ['middle', 'index', 'ring'], mute: [],
+       notes: { 6: 98.0, 5: 123.47, 4: 146.83, 3: 196.0, 2: 246.94, 1: 392.0 }, text: '<b>G</b>: strum all six strings.' },
+  C: { press: { ring: [5, 3], middle: [4, 2], index: [2, 1] }, order: ['ring', 'middle', 'index'], mute: [6],
+       notes: { 5: 130.81, 4: 164.81, 3: 196.0, 2: 261.63, 1: 329.63 }, text: '<b>C</b>: skip the 6th string.' },
+  D: { press: { index: [3, 2], ring: [2, 3], middle: [1, 2] }, order: ['index', 'ring', 'middle'], mute: [6, 5],
+       notes: { 4: 146.83, 3: 220.0, 2: 293.66, 1: 369.99 }, text: '<b>D</b>: strum only the four thinnest strings.',
+       tweak: { kx: 0.2, ky: -3.3, kz: 1.5 } }, // D is a tight shape: the hand sits a little nearer the neck
+};
+const COL = { index: '#ff7a59', middle: '#ffd166', ring: '#62c6f2' };
+const NUM = { index: '1', middle: '2', ring: '3' };
+const fretOf = (name, s) => { for (const f in CHORDS[name].press) { const [ss, n] = CHORDS[name].press[f]; if (ss === s) return n; } return 0; };
+const markers = {};
+for (const f of ['index', 'middle', 'ring']) {
+  const down = labelTex(NUM[f], '#10151f', COL[f]), up = labelTex(NUM[f], COL[f], '#141b28', COL[f]);
+  const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: down, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false }));
+  m.renderOrder = 5; m.userData = { down, up }; guitar.add(m); markers[f] = m;
+}
+const openTex = labelTex('', '', null, '#f2e3c4'), muteTex = labelTex('×', '#d8d0c0');
+const nutMarks = {};
+for (let s = 1; s <= 6; s++) {
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: openTex, transparent: true, depthWrite: false }));
+  sp.scale.setScalar(0.8); sp.position.set(1.35, strY(s, 0), 0.9); guitar.add(sp); nutMarks[s] = sp;
+  const lab = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex(String(s), '#b9b2a4'), transparent: true, depthWrite: false }));
+  lab.scale.setScalar(0.85); lab.position.set(2.8, strY(s, 0) * 1.12, 1.4); guitar.add(lab);
+}
+function showMarks(name) {
+  const ch = CHORDS[name];
+  for (let s = 1; s <= 6; s++) {
+    const sp = nutMarks[s], muted = ch.mute.includes(s);
+    sp.visible = muted || !fretOf(name, s); sp.material.map = muted ? muteTex : openTex;
+  }
+}
+
+/* ---------- sound ---------- */
+let ctx = null; const cache = {};
+function ac() {
+  try { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); } if (ctx.state === 'suspended') ctx.resume(); } catch (e) { return null; }
+  return ctx;
+}
+function pluckBuf(freq) {
+  if (cache[freq]) return cache[freq];
+  const sr = ctx.sampleRate, N = Math.max(2, Math.round(sr / freq)), len = Math.floor(sr * 2.6);
+  const buf = ctx.createBuffer(1, len, sr), d = buf.getChannelData(0), r = new Float32Array(N);
+  for (let i = 0; i < N; i++) r[i] = Math.random() * 2 - 1;
+  for (let k = 0; k < 2; k++) for (let i = 0; i < N; i++) r[i] = (r[i] + r[(i + 1) % N]) / 2;
+  const decay = freq < 150 ? 0.9988 : 0.998; let p = 0;
+  for (let i = 0; i < len; i++) { const a = r[p], b = r[(p + 1) % N]; r[p] = (a + b) / 2 * decay; d[i] = a; p = (p + 1) % N; }
+  return (cache[freq] = buf);
+}
+function pluck(freq, when, vol) {
+  const c = ctx; if (!c) return;
+  const src = c.createBufferSource(); src.buffer = pluckBuf(freq);
+  const g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
+  g.gain.setValueAtTime(vol, when); g.gain.setTargetAtTime(0, when + 1.9, 0.18);
+  src.connect(g); g.connect(lp); lp.connect(c.destination); src.start(when); src.stop(when + 2.6);
+}
+function strum(name, delay, vol) {
+  const c = ac(), ch = CHORDS[name], d = delay || 0; let k = 0;
+  for (let s = 6; s >= 1; s--) {
+    if (ch.mute.includes(s)) continue;
+    const t = d + (k++) * 0.035, n = fretOf(name, s), st = strings[s];
+    if (c) pluck(ch.notes[s], c.currentTime + 0.03 + t, vol || 0.9);
+    setTimeout(() => { st.amp = 0.07; st.len = n ? st.L * (SL + fretX(n)) / SL : st.L; }, t * 1000);
+  }
+}
+function click(accent) {
+  const c = ac(); if (!c) return;
+  const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + 0.01;
+  o.frequency.value = accent ? 1500 : 1000;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.08);
+}
+
+/* ---------- dots: each finger is x, y and height above the board ---------- */
+const FIDX = { index: 0, middle: 3, ring: 6 }, POSES = {};
+for (const c in CHORDS) {
+  POSES[c] = { pressed: [], lifted: [] };
+  for (const f in FIDX) { const p = target(...CHORDS[c].press[f]); POSES[c].pressed.push(p.x, p.y, 0); POSES[c].lifted.push(p.x, p.y, 1); }
+}
+
+/* ---------- moving the dots: a queue of moves between chords ---------- */
+let poses = POSES, curX = null, curL = null, seg = null, queue = [], cur = 'G';
+const ease = u => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+const last_ = () => queue.length ? queue[queue.length - 1] : seg;
+const endX = () => queue.length ? queue[queue.length - 1].x : seg ? seg.to : curX;
+const endL = () => queue.length ? queue[queue.length - 1].l : seg ? seg.toL : curL;
+const lightOf = (name, on) => ({ w: { [name]: 1 }, p: { index: on, middle: on, ring: on } });
+function moveTo(x, dur, onStart, l) { queue.push({ x: x.slice(), dur, onStart, l: l || endL() }); }
+function withFinger(base, name, f, lifted) {
+  const x = base.slice(), src = poses[name][lifted ? 'lifted' : 'pressed'], i = FIDX[f];
+  for (let k = 0; k < 3; k++) x[i + k] = src[i + k];
+  return x;
+}
+const withPress = (l, name, f) => ({ w: { [name]: 1 }, p: Object.assign({}, l.p, { [f]: 1 }) });
+function mixLight(a, b, e) {
+  const w = {}, p = {}; for (const k in a.w) w[k] = a.w[k] * (1 - e); for (const k in b.w) w[k] = (w[k] || 0) + b.w[k] * e;
+  for (const f of ['index', 'middle', 'ring']) p[f] = a.p[f] + (b.p[f] - a.p[f]) * e;
+  return { w, p };
+}
+function pressStrings(x, l) { // the string dips under a finger that is close to the board
+  const down = {}; for (const c in l.w) { const ch = CHORDS[c]; for (const f in ch.press) { const [st, n] = ch.press[f], d = l.w[c] * l.p[f]; if (d > (down[st] ? down[st].d : 0.02)) down[st] = { d, n, x: fretX(n) + ((STAGGER[c] || {})[f] || FRET_BACK) }; } }
+  for (const st in strings) { const u = strings[st].mat.userData.u, q = down[st]; u.uDip.value = q ? clamp((q.d - 0.8) / 0.2, 0, 1) : 0; if (q) { u.uFinger.value = q.x; u.uFret.value = fretX(q.n); } }
+}
+function showPose(x, l, from, to, u) {
+  for (const f in FIDX) {
+    const i = FIDX[f], m = markers[f], far = from ? Math.min(1, Math.hypot(to[i] - from[i], to[i + 1] - from[i + 1])) : 0;
+    m.position.set(x[i], x[i + 1], 0.3 + 0.9 * x[i + 2] + far * 1.1 * Math.sin(Math.PI * (u || 0)));
+    m.material.map = x[i + 2] > 0.5 ? m.userData.up : m.userData.down;   // hollow = lifted, solid = pressing
+  }
+  pressStrings(x, l);
+}
+let SPEED = 0.75;
+const slow = () => 0.75 / SPEED;
+function place(name, f, ping) {
+  moveTo(withFinger(endX(), name, f), 700 * slow(), () => { activeFinger(f); if (ping) setTimeout(() => pingString(name, CHORDS[name].press[f][0]), 520 * slow()); }, withPress(endL(), name, f));
+}
+function lift() { moveTo(poses[cur].lifted, 450 * slow(), null, lightOf(cur, 0)); }
+function moveLead(to, ping) {
+  const lead = CHORDS[to].order[0];
+  moveTo(withFinger(poses[to].lifted, to, lead), 950 * slow(), () => { setChord(to); activeFinger(lead); if (ping) setTimeout(() => pingString(to, CHORDS[to].press[lead][0]), 760 * slow()); }, withPress(lightOf(to, 0), to, lead));
+}
+function changeFast(a, b, beat) {
+  const lead = CHORDS[b].order[0];
+  moveTo(poses[a].lifted, beat * 0.25, null, lightOf(a, 0));
+  moveTo(withFinger(poses[b].lifted, b, lead), beat * 0.45, () => setChord(b), withPress(lightOf(b, 0), b, lead));
+  moveTo(poses[b].pressed, beat * 0.3, null, lightOf(b, 1));
+}
+function snapTo(name, pressed) {
+  queue = []; seg = null; setChord(name); activeFinger(null);
+  moveTo(poses[name][pressed ? 'pressed' : 'lifted'], 500, null, lightOf(name, pressed ? 1 : 0));
+}
+function pingString(name, s) {
+  const c = ac(), n = fretOf(name, s), st = strings[s];
+  if (c && c.state === 'running') pluck(CHORDS[name].notes[s], c.currentTime + 0.02, 0.55);
+  st.amp = 0.05; st.len = n ? st.L * (SL + fretX(n)) / SL : st.L;
+}
+
+/* ---------- chord diagram (2D) kept in step with the hand ---------- */
+const box = $('#box'), boxText = $('#boxText'), badge = $('#badge');
+let hl = null;
+function drawBox() {
+  const ch = CHORDS[cur], X = s => 25 + (6 - s) * 20, Y = n => 38 + (n - 0.5) * 36;
+  let h = `<rect x="25" y="34" width="100" height="6" rx="2" fill="#f2e3c4"/>`;
+  for (let k = 1; k <= 4; k++) h += `<line x1="25" x2="125" y1="${38 + k * 36}" y2="${38 + k * 36}" stroke="#56627a" stroke-width="2"/>`;
+  for (let s = 1; s <= 6; s++) h += `<line x1="${X(s)}" x2="${X(s)}" y1="38" y2="182" stroke="#b9b2a4" stroke-width="${1 + (s - 1) * 0.35}"/>`;
+  for (let s = 1; s <= 6; s++) {
+    if (ch.mute.includes(s)) h += `<text x="${X(s)}" y="25" text-anchor="middle" font-size="18" font-weight="700" fill="#d8d0c0" font-family="Barlow, sans-serif">×</text>`;
+    else if (!fretOf(cur, s)) h += `<circle cx="${X(s)}" cy="19" r="6" fill="none" stroke="#f2e3c4" stroke-width="2.5"/>`;
+  }
+  for (const f in ch.press) {
+    const [s, n] = ch.press[f], on = f === hl;
+    h += `<circle cx="${X(s)}" cy="${Y(n)}" r="11" fill="${COL[f]}"${on ? ' stroke="#f2e3c4" stroke-width="3"' : ''}/><text x="${X(s)}" y="${Y(n) + 5.5}" text-anchor="middle" font-size="16" font-weight="700" fill="#1b1010" font-family="Barlow, sans-serif">${NUM[f]}</text>`;
+  }
+  box.innerHTML = h;
+  box.setAttribute('aria-label', `${cur} chord diagram`);
+  const f = ch.press;
+  boxText.innerHTML = `<b style="font:700 30px/1 'Barlow Condensed',sans-serif;display:block;margin-bottom:4px">${cur}</b>` +
+    ch.order.map(k => `<i style="background:${COL[k]}"></i>Finger&nbsp;${NUM[k]}: string&nbsp;${f[k][0]}, fret&nbsp;${f[k][1]}`).join('<br>') + `<br>${ch.text}`;
+}
+function setChord(name) { cur = name; badge.textContent = name; showMarks(name); drawBox(); }
+function activeFinger(f) { hl = f; for (const k in markers) markers[k].userData.active = k === f; drawBox(); }
+
+/* ---------- narration ---------- */
+const synth = window.speechSynthesis || null;
+let voiceOn = !!synth, voice = null, utter = null;
+const vBtn = $('#voice');
+if (!synth) { vBtn.textContent = 'No voice in this browser'; vBtn.disabled = true; vBtn.setAttribute('aria-pressed', 'false'); }
+function pickVoice() {
+  if (!synth) return;
+  const vs = synth.getVoices().filter(v => /^en/i.test(v.lang));
+  voice = vs.find(v => /natural/i.test(v.name)) || vs.find(v => /online|google/i.test(v.name)) || vs.find(v => /en[-_](US|GB)/i.test(v.lang)) || vs[0] || null;
+}
+if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; }
+function hush() { if (synth) synth.cancel(); }
+function speak(text, done) {
+  const plain = text.replace(/<[^>]+>/g, ''), words = plain.split(/\s+/).length;
+  const est = 500 + words * 340 * slow();
+  let fin = false, guard;
+  const end = () => { if (fin) return; fin = true; clearTimeout(guard); done(); };
+  if (voiceOn && synth) {
+    utter = new SpeechSynthesisUtterance(plain);
+    if (voice) utter.voice = voice;
+    utter.lang = voice ? voice.lang : 'en-US';
+    utter.rate = { 0.5: 0.85, 0.75: 0.95, 1: 1.05 }[SPEED];
+    const t0 = performance.now();
+    utter.onend = end;
+    // if the computer can't speak, keep the line up for as long as it takes to read
+    utter.onerror = () => { const left = est - (performance.now() - t0); clearTimeout(guard); if (left > 0) guard = setTimeout(end, left); else end(); };
+    synth.speak(utter);
+    guard = setTimeout(end, est * 2 + 2500);
+  } else guard = setTimeout(end, est);
+}
+vBtn.addEventListener('click', () => {
+  voiceOn = !voiceOn; vBtn.setAttribute('aria-pressed', voiceOn); vBtn.textContent = voiceOn ? 'Voice on' : 'Voice off';
+  if (!voiceOn) hush();
+});
+
+/* ---------- the lesson ---------- */
+const capEl = $('#caption');
+const caption = h => { capEl.innerHTML = h; };
+const STEPS = [
+  { t: 'Make a G', d: 'Thumb behind the neck, then fingers 2, 1, 3.', setup: () => snapTo('G', false), lines: [
+    { say: 'We start with G. Rest your thumb on the back of the neck, and curve your fingers as if you were holding a ball.' },
+    { say: 'Middle finger: 6th string, 3rd fret.', run: () => place('G', 'middle', true) },
+    { say: 'Index finger: 5th string, 2nd fret.', run: () => place('G', 'index', true) },
+    { say: 'Ring finger: 1st string, 3rd fret.', run: () => place('G', 'ring', true) },
+  ] },
+  { t: 'Strum G', d: 'All six strings.', setup: () => snapTo('G', true), lines: [
+    { say: 'Strum all six strings, from the thickest down. That is G.', run: () => setTimeout(() => strum('G'), 400) },
+  ] },
+  { t: 'Change to C', d: 'Lift a little. Ring finger leads.', setup: () => snapTo('G', true), lines: [
+    { say: 'Now change to C. Lift your fingers just a little, and keep them close to the strings.', run: () => { activeFinger(null); lift(); } },
+    { say: 'Your ring finger leads. It moves to the 5th string, 3rd fret.', run: () => moveLead('C', true) },
+    { say: 'Middle finger: 4th string, 2nd fret.', run: () => place('C', 'middle', true) },
+    { say: 'Index finger: 2nd string, 1st fret.', run: () => place('C', 'index', true) },
+  ] },
+  { t: 'Strum C', d: 'Skip the 6th string.', setup: () => snapTo('C', true), lines: [
+    { say: 'Strum from the 5th string, and skip the thickest one. That is C.', run: () => setTimeout(() => strum('C'), 400) },
+  ] },
+  { t: 'Change to D', d: 'Index finger leads.', setup: () => snapTo('C', true), lines: [
+    { say: 'Now D. Lift, and let your index finger lead to the 3rd string, 2nd fret.', run: () => { activeFinger(null); lift(); moveLead('D', true); } },
+    { say: 'Ring finger: 2nd string, 3rd fret.', run: () => place('D', 'ring', true) },
+    { say: 'Middle finger: 1st string, 2nd fret.', run: () => place('D', 'middle', true) },
+  ] },
+  { t: 'Strum D', d: 'Four thinnest strings.', setup: () => snapTo('D', true), lines: [
+    { say: 'Strum only the four thinnest strings. That is D.', run: () => setTimeout(() => strum('D'), 400) },
+  ] },
+  { t: 'Loop the changes', d: 'G, C, D, G with a metronome.', setup: () => snapTo('G', true), lines: [
+    { say: 'Now loop them: G, C, D, and back to G. Four beats on each chord, and start changing on beat four. Listen for the count in.' },
+    { loop: true },
+    { say: 'Nice work. In the real app, the microphone listens while you play, and the next lesson unlocks once your changes are clean and on time.', run: () => activeFinger(null) },
+  ] },
+];
+/* ---------- clips of real players, one per step ---------- */
+const CLIPS = {
+  shapes: { why: 'See a real player make all three chords.', id: 'VmlPWtmC1u4', t: 0, name: 'How to play G, C & D chords', alt: '_M90uZjB_Pk' },
+  GC: { why: 'See a real player change from G to C.', id: 'IcuzBkw7ey0', t: 116, name: 'Easy change between G and C', alt: 'p8CH6nnP1Qc' },
+  CD: { why: 'See a real player change from C to D.', id: 'Ba4EZaXeRnc', t: 0, name: 'Chord switching: C to D', alt: 'EyBhy3Xwnuw' },
+  DG: { why: 'See a real player practice D to C and D to G.', id: 'vnkD8PHEjGw', t: 112, name: 'This Old Man: chord practice', alt: 'BnaYyexhmao' },
+};
+const STEP_CLIP = ['shapes', 'shapes', 'GC', 'GC', 'CD', 'CD', 'DG'];
+const yt = (id, t) => `https://www.youtube.com/watch?v=${id}${t ? `&t=${t}s` : ''}`;
+function showClip(i) {
+  const c = CLIPS[STEP_CLIP[i]], at = c.t ? `at ${Math.floor(c.t / 60)}:${String(c.t % 60).padStart(2, '0')}` : 'from the start';
+  $('#clipWhy').textContent = c.why; $('#clipMain').href = yt(c.id, c.t); $('#clipAlt').href = yt(c.alt, 0);
+  $('#clipMain').innerHTML = `▶ ${c.name.replace('&', '&amp;')}<small>Opens YouTube ${at}</small>`; $('#clipAlt').textContent = 'Not working? Try the backup clip';
+}
+for (const id of ['#clipMain', '#clipAlt']) $(id).addEventListener('click', () => { if (playBtn.getAttribute('aria-pressed') === 'true') { stop(); caption('Paused while you watch the clip. Press Resume when you come back.'); } });
+const stepsEl = $('#steps');
+stepsEl.innerHTML = STEPS.map((s, i) => `<li><button data-i="${i}"><span class="n">${i + 1}</span><span><b>${s.t}</b><br><span style="color:var(--soft);font-size:14px">${s.d}</span></span></button></li>`).join('');
+const stepBtns = [...stepsEl.querySelectorAll('button')];
+let token = 0, stepI = 0, waits = [], loopTimer = 0, idleCbs = [];
+const playBtn = $('#play');
+function markStep(i) {
+  stepI = i; showClip(i);
+  stepBtns.forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.classList.toggle('done', k < i); });
+}
+const later = (ms, fn, my) => waits.push(setTimeout(() => { if (my === token) fn(); }, ms));
+function whenIdle(fn, my) { idleCbs.push({ fn, my }); }
+function stop() {
+  token++; hush(); waits.forEach(clearTimeout); waits = []; clearTimeout(loopTimer); idleCbs = [];
+  playBtn.textContent = stepI === 0 ? 'Play lesson' : 'Resume'; playBtn.setAttribute('aria-pressed', 'false');
+}
+function play(from) {
+  stop(); const my = token; ac();
+  playBtn.textContent = 'Pause'; playBtn.setAttribute('aria-pressed', 'true');
+  runStep(from, 0, my);
+}
+function runStep(i, li, my) {
+  if (my !== token) return;
+  if (i >= STEPS.length) { stop(); markStep(STEPS.length - 1); stepBtns[STEPS.length - 1].classList.add('done'); playBtn.textContent = 'Play again'; return; }
+  const s = STEPS[i];
+  if (li === 0) { markStep(i); s.setup(); }
+  if (li >= s.lines.length) { later(700, () => runStep(i + 1, 0, my), my); return; }
+  const ln = s.lines[li];
+  if (ln.loop) { practiceLoop(my, () => runStep(i, li + 1, my)); return; }
+  caption(ln.say);
+  if (ln.run) ln.run();
+  let spoke = false, still = false;
+  const go = () => { if (spoke && still) later(400, () => runStep(i, li + 1, my), my); };
+  speak(ln.say, () => { if (my !== token) return; spoke = true; go(); });
+  whenIdle(() => { still = true; go(); }, my);
+}
+const BPM = { 0.5: 40, 0.75: 50, 1: 60 };
+function practiceLoop(my, done) {
+  const beat = 60000 / BPM[SPEED], seq = ['G', 'C', 'D', 'G', 'C', 'D', 'G'];
+  let n = -4;                                   // four count-in clicks first
+  const dots = b => `<span class="beats">${[0, 1, 2, 3].map(k => `<i class="${k <= b ? 'on' : ''}"></i>`).join('')}</span>`;
+  const tick = () => {
+    if (my !== token) return;
+    if (n < 0) { click(n === -4); caption(`<span class="big">${n + 5}</span> Count in ${dots(n + 4)} <span>First chord: <b>G</b></span>`); }
+    else {
+      const bar = Math.floor(n / 4), b = n % 4, name = seq[bar], next = seq[bar + 1];
+      if (bar >= seq.length) { done(); return; }
+      click(b === 0);
+      if (b === 0) strum(name, 0, 0.8);
+      caption(`<span class="big">${name}</span> ${dots(b)} <span>${next ? (b === 3 ? `Change to <b>${next}</b> now` : `Next: ${next}`) : 'Let it ring'}</span>`);
+      if (b === 3 && next) changeFast(name, next, beat);
+    }
+    n++; loopTimer = setTimeout(tick, beat);
+  };
+  tick();
+}
+stepBtns.forEach(b => b.addEventListener('click', () => play(+b.dataset.i)));
+playBtn.addEventListener('click', () => {
+  if (playBtn.getAttribute('aria-pressed') === 'true') { stop(); caption('Paused. Press Resume to carry on from the start of this step, or pick any step.'); return; }
+  play(playBtn.textContent === 'Play again' ? 0 : stepI);
+});
+$('#back').addEventListener('click', () => play(Math.max(0, stepI - 1)));
+$('#next').addEventListener('click', () => play(Math.min(STEPS.length - 1, stepI + 1)));
+document.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => {
+  SPEED = +b.dataset.s;
+  document.querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', x === b));
+}));
+
+/* ---------- camera views ---------- */
+const VIEWS = {
+  front: { p: [-7.6, -0.6, 30], t: [-7.6, 0, 0] },
+  player: { p: [-5, -15, 24], t: [-7.6, 0, 0], turn: true },   // guitar turned so you look down over the top of the neck
+  angle: { p: [7, 7, 23], t: [-6.8, -0.2, 0] },
+};
+let camTween = null;
+const TURN = new Q().setFromAxisAngle(new V3(0, 0, 1), Math.PI);
+function setView(name, instant) {
+  const v = VIEWS[name], wq = v.turn ? TURN.clone() : new Q();
+  const t = new V3(...v.t).applyQuaternion(wq), off = new V3(...v.p).sub(new V3(...v.t));
+  off.multiplyScalar(Math.max(1, 1.55 / camera.aspect));
+  const to = { p: t.clone().add(off), t, q: wq };
+  if (instant || reduce) { camera.position.copy(to.p); controls.target.copy(to.t); world.quaternion.copy(wq); camTween = null; }
+  else camTween = { from: { p: camera.position.clone(), t: controls.target.clone(), q: world.quaternion.clone() }, to, t0: performance.now(), dur: 1000 };
+  document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === name));
+}
+document.querySelectorAll('#views button').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
+
+function resize() {
+  const w = view.clientWidth, h = view.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+const ro = new ResizeObserver(resize); ro.observe(view); resize();
+setView('front', true);
+
+/* ---------- frame loop ---------- */
+const DOT = 1.3;
+let ready = false, last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (ready) {
+    if (!seg && queue.length) {
+      const q = queue.shift(); seg = { from: curX.slice(), to: q.x, fromL: curL, toL: q.l, t0: now, dur: reduce ? 1 : q.dur };
+      if (q.onStart) q.onStart();
+    }
+    if (seg) {
+      const u = clamp((now - seg.t0) / seg.dur, 0, 1), e = ease(u);
+      for (let i = 0; i < curX.length; i++) curX[i] = seg.from[i] + (seg.to[i] - seg.from[i]) * e;
+      curL = u >= 1 ? seg.toL : mixLight(seg.fromL, seg.toL, e);
+      showPose(curX, curL, seg.from, seg.to, e);
+      if (u >= 1) seg = null;
+    }
+    if (!seg && !queue.length && idleCbs.length) { const cbs = idleCbs; idleCbs = []; cbs.forEach(c => { if (c.my === token) c.fn(); }); }
+  }
+  for (const s in strings) {
+    const st = strings[s], u = st.mat.userData.u;
+    if (st.amp > 0.0004) {
+      st.amp *= Math.exp(-dt / 0.55); u.uAmp.value = st.amp; u.uPh.value += 2.35; u.uLen.value = st.len || st.L;
+    } else u.uAmp.value = 0;
+  }
+  for (const f in markers) {
+    const m = markers[f], on = m.userData.active;
+    m.scale.setScalar(DOT * (on && !reduce ? 1.1 + 0.12 * Math.sin(now / 160) : 1));
+  }
+  if (camTween) {
+    const u = clamp((now - camTween.t0) / camTween.dur, 0, 1), e = ease(u);
+    camera.position.lerpVectors(camTween.from.p, camTween.to.p, e); controls.target.lerpVectors(camTween.from.t, camTween.to.t, e);
+    world.quaternion.slerpQuaternions(camTween.from.q, camTween.to.q, e);
+    if (u >= 1) camTween = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- start ---------- */
+setChord('G');
+curX = poses.G.pressed.slice(); curL = lightOf('G', 1); showPose(curX, curL); activeFinger(null);
+window.__hand = { setView, snapTo, play, stop, markers, get cur() { return cur; }, get busy() { return !!seg || queue.length > 0; } };
+ready = true; statusEl.hidden = true; markStep(0);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
