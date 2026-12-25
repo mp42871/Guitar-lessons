@@ -46,6 +46,7 @@ test('controls', async ({ page }) => {
 test('stops when you leave the page', async ({ page }) => {
   await page.getByRole('button', { name: 'Start' }).click();
   await page.getByRole('link', { name: 'Chords' }).click();
+  await expect(page.locator('.chords')).toBeVisible();
   await page.getByRole('link', { name: 'Metronome' }).click();
   await expect(page.getByRole('button', { name: 'Start' })).toBeVisible();
 });

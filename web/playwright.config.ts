@@ -9,8 +9,9 @@ export default defineConfig({
   testDir: 'e2e',
   workers: 3,
   fullyParallel: true,
-  timeout: 30_000,
   forbidOnly: true,
+  expect: { timeout: 15_000 }, // without a graphics card, the first 3D neck can take several seconds
+  timeout: 60_000,
   use: {
     channel: executablePath ? undefined : 'chromium', // the full browser: the slim one has no microphone
     viewport: { width: 1280, height: 800 },
